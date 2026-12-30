@@ -7,10 +7,13 @@ watch how sound moves through a large room.
 ![Back](fab/render-bottom.png)
 
 It hangs by the hole at the power end, with the mic near the bottom and an LED on each side of the tip. Brightness covers 50 to
-100 dB, and each board stores its own calibration.
+100 dB. Each board's sensitivity can be set from a laptop over a single data wire, and it works without one too.
+
+**[NET.md](NET.md) covers the whole system:** the net and its wiring, the hub board that feeds 100 boards, control, and setup,
+with diagrams.
 
 **Status: not yet built.** It has only been checked in software: ERC, DRC, SPICE, and the firmware's level code run against a model
-of the circuit. Build a few and work through [Bring-up](#bring-up) before ordering many.
+of the circuit, and the control software run with simulated boards. Build a few and work through [Bring-up](#bring-up) before ordering many.
 
 Designed with Claude Code (Claude Opus 5.6).
 
@@ -25,14 +28,15 @@ Designed with Claude Code (Claude Opus 5.6).
 | Design figure, with margin | 12 mA | 1.2 A | 12 A, 144 W |
 
 - **Supplies:** three or four isolated 12 V supplies, each a current-limited Class 2 / LPS type of 60 W or less, with at most
-  330 boards on each (80% load). Zones need no common ground because boards share no signals.
+  300 boards and their 3 hubs on each (80% load). Zones need no common ground because hubs are linked only by Wi-Fi.
 - **Zone feeder:** 18 AWG pair, up to 20 m, 1.0 V drop. 2 A fuse at the supply.
-- **Strand:** 25 boards at 0.5 m, four strands per zone. **Each strand needs its own 0.5 A fuse.** With thin wire, a short at the
+- **Strand:** 25 boards at 0.5 m, four strands per zone. **Each strand needs its own 0.5 A fuse**, which the hub board has. With thin wire, a short at the
   far end draws under 2 A, so the zone fuse alone would let the wire overheat.
 - **Voltage budget:** design for at least 9 V at the last board. Boards dim below about 7.0 V and go dark below about 6.0 V
   (measured after the input fuse and diode), then retry after 2 s.
 
-Drop at the end of one strand, all LEDs at full, 0.5 m spacing:
+Drop at the end of one strand fed from one end, all LEDs at full, 0.5 m spacing. Looping both ends back to the hub cuts it to about a
+third or less:
 
 | Wire | 25 boards | 50 boards | Current if shorted at the far end of 25 |
 |---|---:|---:|---:|
@@ -50,7 +54,7 @@ regulator for the audio section; and both LEDs in series, so one 6.5 mA current 
 |---|---|
 | Plugs into the wall with no adapter | No. The wiring is at mains voltage. |
 | Low-voltage adapter, ordinary LEDs | As a support net only. LEDs are normally in series groups, so each position has about 2-3 V across it, not the supply voltage. |
-| 12 V addressable pixels (WS2811, three wires) | Yes. Every position has +12 V and ground in parallel. Leave the data wire unused. |
+| 12 V addressable pixels (WS2811, three wires) | Yes. Every position has +12 V and ground in parallel. Its data wire can carry ours. |
 
 Test before buying in bulk, on one net:
 
@@ -72,7 +76,7 @@ These were picked for cost. The alternates have the same pinout and fit the same
 
 | Part | Fitted | Alternate |
 |---|---|---|
-| Mic, top port, -42 dBV/Pa | ZTS6117 (C481300) | GMA2718H09-F42-4P (C5142165); sensitivity varies more, so calibrate each board |
+| Mic, top port, -42 dBV/Pa | ZTS6117 (C481300) | GMA2718H09-F42-4P (C5142165); sensitivity varies more, so calibration matters more |
 | 3.3 V regulator | UMW HT7533S (C347215) | TWGMC HT7533 (C5279052), or MCP1703A in SOT-23A |
 | Op-amp | UMW MCP6001T-E/OT (C32713104) | Microchip MCP6001T-I/OT (C116490) |
 
@@ -96,7 +100,8 @@ At 1,000 boards the parts come to $1.11 each: microcontroller $0.80, mic $0.10, 
 
 - **Duty** is from one tariff lookup site and other sources disagree. Check with the assembler or a customs broker.
 - **X-ray inspection** may be added because the mic's pads are hidden under it: about $20, $49 or $250 at these quantities.
-- **Not included:** shipping, tax, wire, fuses, 12 V supplies, net and rigging, a UPDI programmer, or the labor to program,
+- **Remote control** adds under a cent to each board (two resistors, not in the table). Hubs are about $18 per 100 boards in parts.
+- **Not included:** shipping, tax, wire, fuses, hubs, 12 V supplies, net and rigging, a UPDI programmer, or the labor to program,
   calibrate and wire each board.
 
 ## Ordering
@@ -117,8 +122,8 @@ Set up for JLCPCB, but not yet uploaded or quoted there. Upload `fab/sound-led-g
 `cd firmware && make` builds `sound-led.hex` (needs avr-gcc with ATtiny402 support). `make test` runs the level code on a computer.
 Program through the UPDI, 3V3 and GND pads with any UPDI programmer.
 
-Brightness covers 50 to 100 dB. To calibrate a board, play a steady 80 dB tone at it and short CAL to GND for a moment. It
-measures for about 2 s and saves the result. Two slow blinks mean saved; eight fast ones mean the level was too far off.
+Brightness covers 50 to 100 dB until changed. Calibration and all settings are done over the data wire: see [NET.md](NET.md). The
+board measures a steady tone for about 2 s to calibrate, and rejects levels that are too far off.
 
 ## Files
 
@@ -126,5 +131,7 @@ measures for about 2 s and saves the result. Two slow blinks mean saved; eight f
 - `fab/`: Gerbers, parts list and placement file. The parts list and placement file use JLCPCB's column names, with an LCSC part
   number for every part.
 - `firmware/`: source and a built `sound-led.hex`.
-- `scripts/`: the schematic and board are generated by these. `./build.sh` regenerates everything and runs all the checks, and
+- `hub/`: the hub board, its fab files and its MicroPython firmware.
+- `control/`: the laptop software. `python3 control/soundnet.py serve --sim` runs it with simulated boards.
+- `scripts/`: both schematics and boards are generated by these. `./build.sh` regenerates everything and runs all the checks, and
   **overwrites edits made in KiCad**.

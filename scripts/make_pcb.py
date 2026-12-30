@@ -1,19 +1,15 @@
-"""Place, route and pour sound-led.kicad_pcb. Run with KiCad's python: make_pcb.py netlist"""
+"""Place, route and pour a board. Run with KiCad's python: make_pcb.py netlist layout-module"""
 import sys, re, heapq, math, os, collections
 import pcbnew
 from pcbnew import VECTOR2I, FromMM, ToMM, F_Cu, B_Cu
-OUT = os.environ.get("OUT") or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sound-led.kicad_pcb")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from importlib import import_module
+LAY = import_module(sys.argv[2])
+globals().update({k: v for k, v in vars(LAY).items() if k.isupper()})
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.environ.get("OUT") or os.path.join(ROOT, BOARD)
+BCOST = float(os.environ.get("BCOST", BCOST))
 LIB = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/"
-W, H, G = 40, 10, 0.1
-BCOST = float(os.environ.get("BCOST", 8))  # higher keeps the ground side more open
-BACK = {"D3", "TP1", "TP2", "TP3", "TP4"}
-TW, CLR, VIA, DRILL, EDGE = 0.25, 0.17, 0.6, 0.3, 0.4  # EDGE leaves room for V-cut panels
-PLACE = {  # ref: x, y, rotation. Hangs by H1, so the LED is at the bottom tip with the mic just above it.
- "H1":(2.2,5,0), "J1":(6,5,0), "F1":(8.3,2.1,90), "D1":(11.0,1.35,180), "C1":(13.6,2.05,90), "R12":(10.4,3.25,0), "R13":(10.4,4.45,180),
- "U2":(9.3,7.9,0), "C2":(12.3,7.9,90), "Q1":(15.3,7.95,180), "R8":(14.3,4.6,180), "R9":(14.3,5.65,180), "R10":(16.4,3.2,90),
- "U3":(21,5,0), "C7":(18.6,1.35,0), "U1":(28.6,5,0), "R4":(28.4,1.0,0), "R5":(26.2,1.0,180), "C5":(28.4,2.2,180), "C8":(30.6,2.2,0), "R1":(31.0,1.0,0), "R3":(26.2,2.2,0),
- "C4":(30.8,7.8,180), "R7":(28.4,8.9,0), "R6":(28.4,7.8,180), "C6":(26.0,8.9,0), "C9":(26.0,7.8,180), "C3":(34.2,1.3,0),
- "MK1":(34.2,5,90), "D2":(38.1,5,90), "D3":(38.1,5,90), "TP1":(13,8.6,0), "TP2":(16,8.6,0), "TP3":(19,8.6,0), "TP4":(22,8.6,0)}
 mm = lambda x, y: VECTOR2I(FromMM(x), FromMM(y))
 t = open(sys.argv[1]).read()
 comps = {}
@@ -35,10 +31,10 @@ code = {}
 for n in sorted(set(nets.values())):
     ni = pcbnew.NETINFO_ITEM(b, n); b.Add(ni); code[n] = ni
 assert set(PLACE) == set(comps), set(PLACE) ^ set(comps)
-pads = []
+pads, blocks = [], []
 for ref, (x, y, rot) in PLACE.items():
     v, fp, ts, lcsc = comps[ref]; lib, name = fp.split(":")
-    f = pcbnew.FootprintLoad((LIB if lib != "sound-led" else os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/") + lib + ".pretty", name)
+    f = pcbnew.FootprintLoad((LIB if lib != "sound-led" else ROOT + "/") + lib + ".pretty", name)
     f.SetFPID(pcbnew.LIB_ID(lib, name)); f.SetReference(ref); f.SetValue(v); f.SetPath(pcbnew.KIID_PATH("/" + ts))
     if lcsc: f.SetField("LCSC", lcsc[1]); f.GetField("LCSC").SetVisible(False)
     b.Add(f); f.SetPosition(mm(x, y)); f.SetOrientationDegrees(rot)
@@ -47,6 +43,7 @@ for ref, (x, y, rot) in PLACE.items():
     for p in f.Pads():
         n = nets.get((ref, p.GetNumber()))
         if n: p.SetNet(code[n]); pads.append((ref, n, p))
+        elif p.IsOnCopperLayer(): blocks.append((ref, "*", p))
 def rect(layer, x0, y0, x1, y1, w=0.05):
     s = pcbnew.PCB_SHAPE(b, pcbnew.SHAPE_T_RECT); s.SetStart(mm(x0, y0)); s.SetEnd(mm(x1, y1)); s.SetLayer(layer); s.SetWidth(FromMM(w)); b.Add(s)
 rect(pcbnew.Edge_Cuts, 0, 0, W, H)
@@ -56,7 +53,7 @@ NX, NY = int(W/G)+1, int(H/G)+1
 L = {0: F_Cu, 1: B_Cu}
 hard = {(k, l): {} for k in "tv" for l in (0, 1)}
 def mark(d, key, net): d.setdefault(key, set()).add(net)
-for ref, n, p in pads:
+for ref, n, p in pads + blocks:
     c = p.GetPosition(); bb = p.GetBoundingBox()
     for l in (0, 1):
         if not p.IsOnLayer(L[l]): continue
@@ -67,14 +64,22 @@ for ref, n, p in pads:
                 if sh.Collide(pt, FromMM(CLR+TW/2)): mark(hard["t", l], (i, j), n)
                 if sh.Collide(pt, FromMM(CLR+VIA/2)): mark(hard["v", l], (i, j), n)
                 if sh.Collide(pt, FromMM(VIA/2)): mark(hard["v", l], (i, j), "*")
-# mounting hole
-hx, hy, _ = PLACE["H1"]
-for i in range(NX):
-    for j in range(NY):
-        d = math.hypot(i*G-hx, j*G-hy)
-        for l in (0, 1):
-            if d < 1.1+0.3+TW/2: mark(hard["t", l], (i, j), "*")
-            if d < 1.1+0.3+VIA/2: mark(hard["v", l], (i, j), "*")
+# wide vertical links between paired pads, drawn at the end
+for y0, y1, n in LINKS:
+    for i in range(NX):
+        for j in range(NY):
+            d = math.hypot(i*G-LINKX, max(y0-j*G, 0, j*G-y1)) - LINKW/2
+            for l in (0, 1):
+                if d < CLR+TW/2: mark(hard["t", l], (i, j), n)
+                if d < CLR+VIA/2: mark(hard["v", l], (i, j), n)
+for hr, rad in HOLES.items():
+    hx, hy, _ = PLACE[hr]
+    for i in range(NX):
+        for j in range(NY):
+            d = math.hypot(i*G-hx, j*G-hy) - rad - 0.3
+            for l in (0, 1):
+                if d < TW/2: mark(hard["t", l], (i, j), "*")
+                if d < VIA/2: mark(hard["v", l], (i, j), "*")
 def disc(r):
     k = int(r/G)+1
     return [(i, j) for i in range(-k, k+1) for j in range(-k, k+1) if math.hypot(i, j)*G < r - 1e-9]
@@ -131,7 +136,7 @@ def cells(p):
     return [(l, i, j) for l in ls]
 by = collections.defaultdict(list)
 for ref, n, p in pads: by[n].append((ref, p))
-jobs = [(n, None) for n in by if n != "GND"] + [("GND", k) for k, (r, p) in enumerate(by["GND"]) if r != "J1"]
+jobs = [(n, None) for n in by if n != "GND"] + [("GND", k) for k, (r, p) in enumerate(by["GND"]) if not p.HasHole()]
 def span(job):
     n, k = job
     if n == "GND": return -1
@@ -192,17 +197,16 @@ def silk(s, x, y, size=0.9, layer=pcbnew.F_SilkS):
     q = pcbnew.PCB_TEXT(b); q.SetText(s); q.SetPosition(mm(x, y)); q.SetLayer(layer); q.SetTextSize(mm(size, size)); q.SetTextThickness(FromMM(0.15))
     if layer == pcbnew.B_SilkS: q.SetMirrored(True)
     b.Add(q)
-for lay in (pcbnew.F_SilkS, pcbnew.B_SilkS): silk("+", 4.3, 2.6, 1.0, lay); silk("-", 4.3, 7.4, 1.0, lay)
-silk("SOUND LED", 21, 2.2, 1.0, pcbnew.B_SilkS); silk("12V (6-14V)", 21, 4.2, 1.0, pcbnew.B_SilkS)
-for x, n in ((13,"3V3"),(16,"GND"),(19,"UPDI"),(22,"CAL")): silk(n, x, 6.9, 0.8, pcbnew.B_SilkS)
+for words, x, y, size, side in TEXT:
+    for lay in side: silk(words, x, y, size, pcbnew.F_SilkS if lay == "F" else pcbnew.B_SilkS)
 # chain current passes straight between the paired pads
-for y0, y1, n in ((1.4, 3.8, "+12V"), (6.2, 8.6, "GND")):
+for y0, y1, n in LINKS:
     for l in (F_Cu, B_Cu):
-        q = pcbnew.PCB_TRACK(b); q.SetStart(mm(6, y0)); q.SetEnd(mm(6, y1)); q.SetWidth(FromMM(1.6)); q.SetLayer(l); q.SetNet(code[n]); b.Add(q)
+        q = pcbnew.PCB_TRACK(b); q.SetStart(mm(LINKX, y0)); q.SetEnd(mm(LINKX, y1)); q.SetWidth(FromMM(LINKW)); q.SetLayer(l); q.SetNet(code[n]); b.Add(q)
 pcbnew.ZONE_FILLER(b).Fill(b.Zones())
 # tie any top-side ground pocket that has no via down to the main bottom pour
 fills = {z.GetLayer(): z.GetFilledPolysList(z.GetLayer()) for z in b.Zones()}
-through = [t.GetPosition() for t in b.GetTracks() if t.Type() == pcbnew.PCB_VIA_T and t.GetNetname() == "GND"] + [p.GetPosition() for r, n, p in pads if r == "J1" and n == "GND"]
+through = [t.GetPosition() for t in b.GetTracks() if t.Type() == pcbnew.PCB_VIA_T and t.GetNetname() == "GND"] + [p.GetPosition() for r, n, p in pads if n == "GND" and p.HasHole()]
 main = max((fills[B_Cu].Outline(k) for k in range(fills[B_Cu].OutlineCount())), key=lambda o: abs(o.Area()))
 through = [p for p in through if main.PointInside(p)]
 for k in range(fills[F_Cu].OutlineCount()):

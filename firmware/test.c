@@ -8,8 +8,8 @@ static double gauss(void) { double u = (rand()+1.0)/(RAND_MAX+2.0), v = rand()/(
 typedef struct { double peak, quiet, fade; int stuck; double sag; } res_t;
 // rs: supply resistance one board appears to see when all boards on the wire flash together
 static res_t run(double spl, double rs, double psrr_db, double hz, double micdb) {
-    config_t c = { NOMINAL_LG94, 50, 50, 200 };
-    dc = (int32_t)512 << 9; energy = 0; env = 0;
+    config_t c = { NOMINAL_LG94, 50, 50, 200, 0, 255 };
+    dc = DC_MID; energy = 0; env = 0;
     double fs = 19531.0*OS, dt = 1/fs, k = pow(10, -psrr_db/20);
     double vp = 12, vmic = 3.3, vref = 1.65, hp1 = 0, hp2 = 0, lp = 0, led = 0;
     double a = 7.94e-3*sqrt(2)*pow(10, (spl+micdb-94)/20);

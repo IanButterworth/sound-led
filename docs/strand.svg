@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#222"><title>Wiring of one strand: three wires, power in parallel, data passed from board to board</title><rect width="900" height="460" fill="#fff"/>
+<rect x="20" y="50" width="150" height="330" rx="4" fill="#e8f5e9" stroke="#2e7d32"/>
+<text x="95" y="40" text-anchor="middle" fill="#222" font-size="14" font-weight="bold">Hub</text>
+<text x="32" y="110" text-anchor="start" fill="#222" font-size="14" font-weight="bold">1 OUT</text>
+<rect x="130" y="77" width="40" height="18" rx="4" fill="#fff" stroke="#222"/>
+<text x="150" y="91" text-anchor="middle" fill="#c62828" font-size="14" font-weight="bold">+</text>
+<rect x="130" y="102" width="40" height="18" rx="4" fill="#fff" stroke="#222"/>
+<text x="150" y="116" text-anchor="middle" fill="#222" font-size="14" font-weight="bold">−</text>
+<rect x="130" y="127" width="40" height="18" rx="4" fill="#fff" stroke="#222"/>
+<text x="150" y="141" text-anchor="middle" fill="#1565c0" font-size="14" font-weight="bold">D</text>
+<text x="32" y="300" text-anchor="start" fill="#222" font-size="14" font-weight="bold">1 BACK</text>
+<rect x="130" y="267" width="40" height="18" rx="4" fill="#fff" stroke="#222"/>
+<text x="150" y="281" text-anchor="middle" fill="#c62828" font-size="14" font-weight="bold">+</text>
+<rect x="130" y="292" width="40" height="18" rx="4" fill="#fff" stroke="#222"/>
+<text x="150" y="306" text-anchor="middle" fill="#222" font-size="14" font-weight="bold">−</text>
+<rect x="130" y="317" width="40" height="18" rx="4" fill="#fff" stroke="#222"/>
+<text x="150" y="331" text-anchor="middle" fill="#1565c0" font-size="14" font-weight="bold">D</text>
+<rect x="270" y="64" width="120" height="95" rx="4" fill="#dcedc8" stroke="#2e7d32"/>
+<text x="330" y="176" text-anchor="middle" fill="#222" font-size="14" font-weight="bold">Board 1</text>
+<circle cx="280" cy="86" r="5" fill="#c62828"/>
+<circle cx="380" cy="86" r="5" fill="#c62828"/>
+<text x="292" y="91" text-anchor="start" fill="#c62828" font-size="14" font-weight="bold">+</text>
+<text x="368" y="91" text-anchor="end" fill="#c62828" font-size="14" font-weight="bold">+</text>
+<polyline points="304,86 356,86" fill="none" stroke="#c62828" stroke-width="2" />
+<circle cx="280" cy="111" r="5" fill="#222"/>
+<circle cx="380" cy="111" r="5" fill="#222"/>
+<text x="292" y="116" text-anchor="start" fill="#222" font-size="14" font-weight="bold">−</text>
+<text x="368" y="116" text-anchor="end" fill="#222" font-size="14" font-weight="bold">−</text>
+<polyline points="304,111 356,111" fill="none" stroke="#222" stroke-width="2" />
+<circle cx="280" cy="136" r="5" fill="#1565c0"/>
+<circle cx="380" cy="136" r="5" fill="#1565c0"/>
+<text x="292" y="141" text-anchor="start" fill="#1565c0" font-size="14" font-weight="bold">I</text>
+<text x="368" y="141" text-anchor="end" fill="#1565c0" font-size="14" font-weight="bold">O</text>
+<text x="330" y="140" text-anchor="middle" fill="#222" font-size="11" font-weight="normal">chip</text>
+<rect x="450" y="64" width="120" height="95" rx="4" fill="#dcedc8" stroke="#2e7d32"/>
+<text x="510" y="176" text-anchor="middle" fill="#222" font-size="14" font-weight="bold">Board 2</text>
+<circle cx="460" cy="86" r="5" fill="#c62828"/>
+<circle cx="560" cy="86" r="5" fill="#c62828"/>
+<text x="472" y="91" text-anchor="start" fill="#c62828" font-size="14" font-weight="bold">+</text>
+<text x="548" y="91" text-anchor="end" fill="#c62828" font-size="14" font-weight="bold">+</text>
+<polyline points="484,86 536,86" fill="none" stroke="#c62828" stroke-width="2" />
+<circle cx="460" cy="111" r="5" fill="#222"/>
+<circle cx="560" cy="111" r="5" fill="#222"/>
+<text x="472" y="116" text-anchor="start" fill="#222" font-size="14" font-weight="bold">−</text>
+<text x="548" y="116" text-anchor="end" fill="#222" font-size="14" font-weight="bold">−</text>
+<polyline points="484,111 536,111" fill="none" stroke="#222" stroke-width="2" />
+<circle cx="460" cy="136" r="5" fill="#1565c0"/>
+<circle cx="560" cy="136" r="5" fill="#1565c0"/>
+<text x="472" y="141" text-anchor="start" fill="#1565c0" font-size="14" font-weight="bold">I</text>
+<text x="548" y="141" text-anchor="end" fill="#1565c0" font-size="14" font-weight="bold">O</text>
+<text x="510" y="140" text-anchor="middle" fill="#222" font-size="11" font-weight="normal">chip</text>
+<rect x="700" y="64" width="120" height="95" rx="4" fill="#dcedc8" stroke="#2e7d32"/>
+<text x="760" y="176" text-anchor="middle" fill="#222" font-size="14" font-weight="bold">Board 13</text>
+<circle cx="710" cy="86" r="5" fill="#c62828"/>
+<circle cx="810" cy="86" r="5" fill="#c62828"/>
+<text x="722" y="91" text-anchor="start" fill="#c62828" font-size="14" font-weight="bold">+</text>
+<text x="798" y="91" text-anchor="end" fill="#c62828" font-size="14" font-weight="bold">+</text>
+<polyline points="734,86 786,86" fill="none" stroke="#c62828" stroke-width="2" />
+<circle cx="710" cy="111" r="5" fill="#222"/>
+<circle cx="810" cy="111" r="5" fill="#222"/>
+<text x="722" y="116" text-anchor="start" fill="#222" font-size="14" font-weight="bold">−</text>
+<text x="798" y="116" text-anchor="end" fill="#222" font-size="14" font-weight="bold">−</text>
+<polyline points="734,111 786,111" fill="none" stroke="#222" stroke-width="2" />
+<circle cx="710" cy="136" r="5" fill="#1565c0"/>
+<circle cx="810" cy="136" r="5" fill="#1565c0"/>
+<text x="722" y="141" text-anchor="start" fill="#1565c0" font-size="14" font-weight="bold">I</text>
+<text x="798" y="141" text-anchor="end" fill="#1565c0" font-size="14" font-weight="bold">O</text>
+<text x="760" y="140" text-anchor="middle" fill="#222" font-size="11" font-weight="normal">chip</text>
+<rect x="270" y="254" width="120" height="95" rx="4" fill="#dcedc8" stroke="#2e7d32"/>
+<text x="330" y="247" text-anchor="middle" fill="#222" font-size="14" font-weight="bold">Board 25</text>
+<circle cx="280" cy="276" r="5" fill="#c62828"/>
+<circle cx="380" cy="276" r="5" fill="#c62828"/>
+<text x="292" y="281" text-anchor="start" fill="#c62828" font-size="14" font-weight="bold">+</text>
+<text x="368" y="281" text-anchor="end" fill="#c62828" font-size="14" font-weight="bold">+</text>
+<polyline points="304,276 356,276" fill="none" stroke="#c62828" stroke-width="2" />
+<circle cx="280" cy="301" r="5" fill="#222"/>
+<circle cx="380" cy="301" r="5" fill="#222"/>
+<text x="292" y="306" text-anchor="start" fill="#222" font-size="14" font-weight="bold">−</text>
+<text x="368" y="306" text-anchor="end" fill="#222" font-size="14" font-weight="bold">−</text>
+<polyline points="304,301 356,301" fill="none" stroke="#222" stroke-width="2" />
+<circle cx="280" cy="326" r="5" fill="#1565c0"/>
+<circle cx="380" cy="326" r="5" fill="#1565c0"/>
+<text x="292" y="331" text-anchor="start" fill="#1565c0" font-size="14" font-weight="bold">O</text>
+<text x="368" y="331" text-anchor="end" fill="#1565c0" font-size="14" font-weight="bold">I</text>
+<text x="330" y="330" text-anchor="middle" fill="#222" font-size="11" font-weight="normal">chip</text>
+<rect x="450" y="254" width="120" height="95" rx="4" fill="#dcedc8" stroke="#2e7d32"/>
+<text x="510" y="247" text-anchor="middle" fill="#222" font-size="14" font-weight="bold">Board 24</text>
+<circle cx="460" cy="276" r="5" fill="#c62828"/>
+<circle cx="560" cy="276" r="5" fill="#c62828"/>
+<text x="472" y="281" text-anchor="start" fill="#c62828" font-size="14" font-weight="bold">+</text>
+<text x="548" y="281" text-anchor="end" fill="#c62828" font-size="14" font-weight="bold">+</text>
+<polyline points="484,276 536,276" fill="none" stroke="#c62828" stroke-width="2" />
+<circle cx="460" cy="301" r="5" fill="#222"/>
+<circle cx="560" cy="301" r="5" fill="#222"/>
+<text x="472" y="306" text-anchor="start" fill="#222" font-size="14" font-weight="bold">−</text>
+<text x="548" y="306" text-anchor="end" fill="#222" font-size="14" font-weight="bold">−</text>
+<polyline points="484,301 536,301" fill="none" stroke="#222" stroke-width="2" />
+<circle cx="460" cy="326" r="5" fill="#1565c0"/>
+<circle cx="560" cy="326" r="5" fill="#1565c0"/>
+<text x="472" y="331" text-anchor="start" fill="#1565c0" font-size="14" font-weight="bold">O</text>
+<text x="548" y="331" text-anchor="end" fill="#1565c0" font-size="14" font-weight="bold">I</text>
+<text x="510" y="330" text-anchor="middle" fill="#222" font-size="11" font-weight="normal">chip</text>
+<rect x="700" y="254" width="120" height="95" rx="4" fill="#dcedc8" stroke="#2e7d32"/>
+<text x="760" y="247" text-anchor="middle" fill="#222" font-size="14" font-weight="bold">Board 14</text>
+<circle cx="710" cy="276" r="5" fill="#c62828"/>
+<circle cx="810" cy="276" r="5" fill="#c62828"/>
+<text x="722" y="281" text-anchor="start" fill="#c62828" font-size="14" font-weight="bold">+</text>
+<text x="798" y="281" text-anchor="end" fill="#c62828" font-size="14" font-weight="bold">+</text>
+<polyline points="734,276 786,276" fill="none" stroke="#c62828" stroke-width="2" />
+<circle cx="710" cy="301" r="5" fill="#222"/>
+<circle cx="810" cy="301" r="5" fill="#222"/>
+<text x="722" y="306" text-anchor="start" fill="#222" font-size="14" font-weight="bold">−</text>
+<text x="798" y="306" text-anchor="end" fill="#222" font-size="14" font-weight="bold">−</text>
+<polyline points="734,301 786,301" fill="none" stroke="#222" stroke-width="2" />
+<circle cx="710" cy="326" r="5" fill="#1565c0"/>
+<circle cx="810" cy="326" r="5" fill="#1565c0"/>
+<text x="722" y="331" text-anchor="start" fill="#1565c0" font-size="14" font-weight="bold">O</text>
+<text x="798" y="331" text-anchor="end" fill="#1565c0" font-size="14" font-weight="bold">I</text>
+<text x="760" y="330" text-anchor="middle" fill="#222" font-size="11" font-weight="normal">chip</text>
+<polyline points="170,86 280,86" fill="none" stroke="#c62828" stroke-width="2.5" />
+<polyline points="380,86 460,86" fill="none" stroke="#c62828" stroke-width="2.5" />
+<polyline points="560,86 605,86" fill="none" stroke="#c62828" stroke-width="2.5" />
+<polyline points="605,86 665,86" fill="none" stroke="#c62828" stroke-width="2" stroke-dasharray="3 6"/>
+<polyline points="665,86 710,86" fill="none" stroke="#c62828" stroke-width="2.5" />
+<polyline points="170,276 280,276" fill="none" stroke="#c62828" stroke-width="2.5" />
+<polyline points="380,276 460,276" fill="none" stroke="#c62828" stroke-width="2.5" />
+<polyline points="560,276 605,276" fill="none" stroke="#c62828" stroke-width="2.5" />
+<polyline points="605,276 665,276" fill="none" stroke="#c62828" stroke-width="2" stroke-dasharray="3 6"/>
+<polyline points="665,276 710,276" fill="none" stroke="#c62828" stroke-width="2.5" />
+<polyline points="810,86 870,86 870,276 810,276" fill="none" stroke="#c62828" stroke-width="2.5" />
+<polyline points="170,111 280,111" fill="none" stroke="#222" stroke-width="2.5" />
+<polyline points="380,111 460,111" fill="none" stroke="#222" stroke-width="2.5" />
+<polyline points="560,111 605,111" fill="none" stroke="#222" stroke-width="2.5" />
+<polyline points="605,111 665,111" fill="none" stroke="#222" stroke-width="2" stroke-dasharray="3 6"/>
+<polyline points="665,111 710,111" fill="none" stroke="#222" stroke-width="2.5" />
+<polyline points="170,301 280,301" fill="none" stroke="#222" stroke-width="2.5" />
+<polyline points="380,301 460,301" fill="none" stroke="#222" stroke-width="2.5" />
+<polyline points="560,301 605,301" fill="none" stroke="#222" stroke-width="2.5" />
+<polyline points="605,301 665,301" fill="none" stroke="#222" stroke-width="2" stroke-dasharray="3 6"/>
+<polyline points="665,301 710,301" fill="none" stroke="#222" stroke-width="2.5" />
+<polyline points="810,111 856,111 856,301 810,301" fill="none" stroke="#222" stroke-width="2.5" />
+<polyline points="170,136 280,136" fill="none" stroke="#1565c0" stroke-width="2.5" />
+<polyline points="380,136 460,136" fill="none" stroke="#1565c0" stroke-width="2.5" />
+<polyline points="560,136 605,136" fill="none" stroke="#1565c0" stroke-width="2.5" />
+<polyline points="605,136 665,136" fill="none" stroke="#1565c0" stroke-width="2" stroke-dasharray="3 6"/>
+<polyline points="665,136 710,136" fill="none" stroke="#1565c0" stroke-width="2.5" />
+<polyline points="170,326 280,326" fill="none" stroke="#1565c0" stroke-width="2.5" />
+<polyline points="380,326 460,326" fill="none" stroke="#1565c0" stroke-width="2.5" />
+<polyline points="560,326 605,326" fill="none" stroke="#1565c0" stroke-width="2.5" />
+<polyline points="605,326 665,326" fill="none" stroke="#1565c0" stroke-width="2" stroke-dasharray="3 6"/>
+<polyline points="665,326 710,326" fill="none" stroke="#1565c0" stroke-width="2.5" />
+<polyline points="810,136 842,136 842,326 810,326" fill="none" stroke="#1565c0" stroke-width="2.5" />
+<text x="450" y="420" text-anchor="middle" fill="#222" font-size="14" font-weight="normal">+ and − run straight through and are fed from both ends. The data wire is cut at every board: out of O, into the next board's I.</text>
+<text x="450" y="442" text-anchor="middle" fill="#222" font-size="14" font-weight="normal">The position in the chain is the address, so every board is identical.</text>
+</svg>

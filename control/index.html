@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sound LED net</title>
+<style>
+:root{--bg:#14161a;--pane:#1e2127;--ink:#eceef1;--dim:#a3a9b3;--line:#3a3f49;--pick:#5ab0ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif;display:flex;min-height:100vh}
+main{flex:1;min-width:0;padding:16px;display:flex;flex-direction:column}canvas{width:100%;flex:1;min-height:320px;touch-action:none;cursor:crosshair}
+aside{width:310px;background:var(--pane);padding:18px;border-left:1px solid var(--line)}
+h1{font-size:18px;margin:0 0 2px}p{margin:0 0 12px;color:var(--dim)}label{display:flex;justify-content:space-between;margin-top:12px}
+input[type=range]{width:100%}button{font:inherit;color:var(--ink);background:#2b3039;border:1px solid var(--line);border-radius:6px;padding:7px 11px;margin:4px 4px 0 0;cursor:pointer}
+button:hover{border-color:var(--pick)}:focus-visible{outline:2px solid var(--pick);outline-offset:1px}hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+#msg{min-height:1.4em;color:#ffcf6b;margin-top:10px}#play[hidden]{display:none}#play{padding-top:8px}
+@media(max-width:760px){body{flex-direction:column}aside{width:auto;border:0;border-top:1px solid var(--line)}}
+</style></head><body>
+<main><canvas id="c" aria-label="Map of boards, coloured by loudness"></canvas>
+<div id="play" hidden><label><span>Recording</span><output id="ms"></output></label><input type="range" id="t" min="0" max="63" value="0" aria-label="Time in recording">
+<button id="run">Play slowly</button><button id="live">Back to live</button></div></main>
+<aside><h1 id="who">All boards</h1><p id="sub">Click a board, or drag a box around several.</p>
+<div id="sliders"></div>
+<button id="none">Select all</button><button id="flash">Flash</button><hr>
+<button id="rec">Record a clap</button><button id="cal">Calibrate…</button><button id="save">Save to boards</button>
+<p style="margin-top:10px">Changes apply at once. Save keeps them on the boards through a power cut.</p><div id="msg" role="status"></div></aside>
+<script>
+const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d');let B={},pick=new Set,drag=null,rec=null,frame=0,timer=0,flashing=false,held=false;
+const S=[['trim','Sensitivity',-20,20,.5,'dB'],['floor','Starts to glow at',30,90,1,'dB'],['range','Range to full',10,80,1,'dB'],['fade','Fade speed',20,1000,20,'dB/s'],['max','Brightness limit',0,255,1,'']];
+const post=async(u,b={})=>{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const j=await r.json();if(!r.ok)throw Error(j.error);return j};
+const ids=()=>pick.size?[...pick]:null;
+const say=t=>$('msg').textContent=t;
+async function act(t,u,b){say(t+'…');try{const j=await post(u,b);say(j.failed&&j.failed.length?'No confirmation from '+j.failed.slice(0,4).join(', ')+(j.failed.length>4?` and ${j.failed.length-4} more`:''):t+': done');return j}catch(e){say(e.message)}}
+for(const[k,n,a,b,s,u]of S){const d=document.createElement('div');d.innerHTML=`<label for="${k}"><span>${n}</span><output id="o_${k}"></output></label><input type="range" id="${k}" min="${a}" max="${b}" step="${s}">`;$('sliders').append(d);
+ const e=$(k);e.oninput=()=>{held=true;$('o_'+k).textContent=e.value+' '+u};e.onchange=async()=>{await act(n,'/set',{param:k,value:+e.value,ids:ids()});held=false}}
+function panel(){const l=pick.size?[...pick].filter(i=>B[i]):Object.keys(B);$('who').textContent=pick.size?(pick.size==1?[...pick][0]:pick.size+' boards'):'All boards ('+l.length+')';
+ $('sub').textContent=pick.size==1&&B[l[0]]?`${B[l[0]][2].toFixed(1)} dB, supply ${B[l[0]][3].toFixed(1)} V${B[l[0]][4]&1?'':', not calibrated'}`:'Click a board, or drag a box around several.';
+ if(held||!l.length)return;for(const[k,,,,,u]of S){const v=new Set(l.map(i=>B[i][5][k]));$(k).value=B[l[0]][5][k];$('o_'+k).textContent=v.size>1?'mixed':[...v][0]+' '+u}}
+let m;const X=x=>m.l+(x-m.x0)*m.s,Y=y=>m.t+(y-m.y0)*m.s;
+function draw(){const w=cv.clientWidth,h=cv.clientHeight,r=devicePixelRatio;if(cv.width!=w*r||cv.height!=h*r){cv.width=w*r;cv.height=h*r}g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);
+ const e=Object.entries(B);if(!e.length)return;const xs=e.map(b=>b[1][0]),ys=e.map(b=>b[1][1]),x0=Math.min(...xs),y0=Math.min(...ys),dx=Math.max(...xs)-x0||1,dy=Math.max(...ys)-y0||1,s=Math.min((w-50)/dx,(h-50)/dy);
+ m={x0,y0,s,l:(w-dx*s)/2,t:(h-dy*s)/2};const R=Math.max(3,s*.17);
+ for(const[i,b]of e){const p=b[5],db=rec?(rec.levels[i]||[])[frame]??0:b[2],u=Math.max(0,Math.min(1,(db+(rec?0:p.trim)-(rec?45:p.floor))/(rec?55:p.range)));
+  g.beginPath();g.arc(X(b[0]),Y(b[1]),R,0,7);g.fillStyle=`hsl(${8+u*42} 95% ${13+u*52}%)`;g.fill();g.lineWidth=pick.has(i)?2.5:1;g.strokeStyle=pick.has(i)?'#5ab0ff':'#59606c';g.stroke()}
+ if(drag&&drag.x2!=null){g.strokeStyle='#5ab0ff';g.strokeRect(drag.x,drag.y,drag.x2-drag.x,drag.y2-drag.y)}}
+cv.onpointerdown=e=>{drag={x:e.offsetX,y:e.offsetY};cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(drag&&Math.hypot(e.offsetX-drag.x,e.offsetY-drag.y)>5){drag.x2=e.offsetX;drag.y2=e.offsetY;draw()}};
+cv.onpointerup=e=>{if(!drag||!m)return;const d=drag;drag=null;if(!e.shiftKey)pick.clear();const E=Object.entries(B);
+ if(d.x2!=null){const[a,b]=[d.x,d.x2].sort((p,q)=>p-q),[c,f]=[d.y,d.y2].sort((p,q)=>p-q);for(const[i,v]of E)if(X(v[0])>=a&&X(v[0])<=b&&Y(v[1])>=c&&Y(v[1])<=f)pick.add(i)}
+ else{let n=null,q=20;for(const[i,v]of E){const k=Math.hypot(X(v[0])-d.x,Y(v[1])-d.y);if(k<q){q=k;n=i}}if(n)pick.has(n)?pick.delete(n):pick.add(n)}held=false;panel();draw()};
+$('none').onclick=()=>{pick.clear();panel();draw()};$('flash').onclick=async()=>{flashing=!flashing;$('flash').textContent=flashing?'Stop flashing':'Flash';await act(flashing?'Flashing':'Stopped','/ident',{on:flashing,ids:flashing?ids():null})};
+$('save').onclick=()=>act('Save','/save');let ask=0;$('cal').onclick=()=>{if(!ask){ask=1;$('cal').textContent='Playing 80 dB now? Click to calibrate';setTimeout(()=>{ask=0;$('cal').textContent='Calibrate…'},6000)}else{ask=0;$('cal').textContent='Calibrate…';act('Calibrate','/cal',{db:80,ids:ids()})}};
+const show=n=>{frame=n;$('t').value=n;$('ms').textContent=(n*rec.step_ms).toFixed(0)+' ms';draw()};const stop=()=>{clearInterval(timer);timer=0;$('run').textContent='Play slowly'};
+$('rec').onclick=async()=>{const j=await act('Recording','/record');if(j&&j.levels){rec=j;$('play').hidden=false;show(0);say(Object.keys(j.levels).length+' boards recorded')}};
+$('t').oninput=()=>{stop();show(+$('t').value)};$('run').onclick=()=>{if(timer)return stop();$('run').textContent='Pause';if(frame>62)show(0);timer=setInterval(()=>frame<63?show(frame+1):stop(),70)};
+$('live').onclick=()=>{stop();rec=null;$('play').hidden=true;draw()};
+let bad='';async function tick(){try{const j=await(await fetch('/state')).json();B=j.boards;const f=j.faults.join('; ');if(f!=bad){bad=f;say(f)}panel();if(!rec)draw()}catch{say('Control program not running')}setTimeout(tick,100)}tick();addEventListener('resize',draw);
+</script></body></html>

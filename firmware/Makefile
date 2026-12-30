@@ -1,7 +1,7 @@
 CC = avr-gcc
 CFLAGS = -mmcu=attiny402 -Os -std=gnu11 -Wall -Wextra
 all: sound-led.hex
-sound-led.elf: main.c dsp.h
+sound-led.elf: main.c dsp.h link.h
 	$(CC) $(CFLAGS) -o $@ main.c
 	avr-size $@
 sound-led.hex: sound-led.elf

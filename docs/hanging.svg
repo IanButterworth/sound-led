@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 490" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#222"><title>One hanging point: cord carries the board, cable has slack</title><rect width="640" height="490" fill="#fff"/>
+<polyline points="20,60 620,60" fill="none" stroke="#8d6e63" stroke-width="7" />
+<text x="24" y="45" text-anchor="start" fill="#6d4c41" font-size="14" font-weight="bold">Support net: carries the weight</text>
+<polyline points="300,60 300,152" fill="none" stroke="#8d6e63" stroke-width="3" />
+<text x="286" y="110" text-anchor="end" fill="#6d4c41" font-size="14" font-weight="normal">short cord through the hole</text>
+<rect x="255" y="140" width="90" height="300" rx="4" fill="#dcedc8" stroke="#2e7d32"/>
+<circle cx="300" cy="156" r="8" fill="#fff" stroke="#222"/>
+<polyline points="270,156 200,190 110,150 20,150" fill="none" stroke="#c62828" stroke-width="2.5" />
+<polyline points="270,176 200,204 110,162 20,162" fill="none" stroke="#222" stroke-width="2.5" />
+<polyline points="270,196 200,218 110,174 20,174" fill="none" stroke="#1565c0" stroke-width="2.5" />
+<polyline points="330,156 400,190 500,150 620,150" fill="none" stroke="#c62828" stroke-width="2.5" />
+<polyline points="330,176 400,204 500,162 620,162" fill="none" stroke="#222" stroke-width="2.5" />
+<polyline points="330,196 400,218 500,174 620,174" fill="none" stroke="#1565c0" stroke-width="2.5" />
+<circle cx="270" cy="156" r="5" fill="#c62828"/>
+<circle cx="270" cy="176" r="5" fill="#222"/>
+<circle cx="270" cy="196" r="5" fill="#1565c0"/>
+<circle cx="330" cy="156" r="5" fill="#c62828"/>
+<circle cx="330" cy="176" r="5" fill="#222"/>
+<circle cx="330" cy="196" r="5" fill="#1565c0"/>
+<text x="110" y="240" text-anchor="middle" fill="#222" font-size="14" font-weight="normal">3-core cable, tied</text>
+<text x="110" y="258" text-anchor="middle" fill="#222" font-size="14" font-weight="normal">to the net, with slack</text>
+<text x="110" y="276" text-anchor="middle" fill="#222" font-size="14" font-weight="normal">at the board</text>
+<rect x="286" y="340" width="28" height="20" rx="4" fill="#bbb" stroke="#222"/>
+<text x="360" y="355" text-anchor="start" fill="#222" font-size="14" font-weight="normal">mic</text>
+<circle cx="300" cy="405" r="13" fill="#ffcdd2" stroke="#c62828"/>
+<text x="360" y="410" text-anchor="start" fill="#222" font-size="14" font-weight="normal">LED, one on each side</text>
+<text x="400" y="280" text-anchor="start" fill="#222" font-size="14" font-weight="normal">40 x 10 mm board</text>
+<text x="320" y="475" text-anchor="middle" fill="#222" font-size="12" font-weight="normal">Pad positions are simplified: follow the +, −, I and O marks.</text>
+</svg>
