@@ -5,9 +5,9 @@ from pcbnew import VECTOR2I, FromMM, ToMM, F_Cu, B_Cu
 OUT = os.environ.get("OUT") or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sound-led.kicad_pcb")
 LIB = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/"
 W, H, G = 40, 10, 0.1
-BCOST = float(os.environ.get("BCOST", 4))  # higher keeps the ground side more open
+BCOST = float(os.environ.get("BCOST", 8))  # higher keeps the ground side more open
 BACK = {"D3", "TP1", "TP2", "TP3", "TP4"}
-TW, CLR, VIA, DRILL, EDGE = 0.25, 0.17, 0.6, 0.3, 0.35
+TW, CLR, VIA, DRILL, EDGE = 0.25, 0.17, 0.6, 0.3, 0.4  # EDGE leaves room for V-cut panels
 PLACE = {  # ref: x, y, rotation. Hangs by H1, so the LED is at the bottom tip with the mic just above it.
  "H1":(2.2,5,0), "J1":(6,5,0), "F1":(8.3,2.1,90), "D1":(11.0,1.35,180), "C1":(13.6,2.05,90), "R12":(10.4,3.25,0), "R13":(10.4,4.45,180),
  "U2":(9.3,7.9,0), "C2":(12.3,7.9,90), "Q1":(15.3,7.95,180), "R8":(14.3,4.6,180), "R9":(14.3,5.65,180), "R10":(16.4,3.2,90),
@@ -28,7 +28,7 @@ for n in re.split(r"\(net\s", t[t.index("(nets"):])[1:]:
 if os.path.exists(OUT): os.remove(OUT)
 b = pcbnew.NewBoard(OUT)
 ds = b.GetDesignSettings()
-ds.m_CopperEdgeClearance = FromMM(0.3); ds.m_MinClearance = FromMM(0.15); ds.m_TrackMinWidth = FromMM(0.2)
+ds.m_CopperEdgeClearance = FromMM(0.4); ds.m_MinClearance = FromMM(0.15); ds.m_TrackMinWidth = FromMM(0.2)
 nc = ds.m_NetSettings.GetDefaultNetclass()
 nc.SetClearance(FromMM(0.15)); nc.SetTrackWidth(FromMM(TW)); nc.SetViaDiameter(FromMM(VIA)); nc.SetViaDrill(FromMM(DRILL))
 code = {}
@@ -186,7 +186,7 @@ for l in (F_Cu, B_Cu):
     z = pcbnew.ZONE(b); z.SetLayer(l); z.SetNet(code["GND"]); z.SetLocalClearance(FromMM(0.2)); z.SetMinThickness(FromMM(0.2))
     z.SetThermalReliefGap(FromMM(0.2)); z.SetThermalReliefSpokeWidth(FromMM(0.3)); z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
     o = z.Outline(); o.NewOutline()
-    for x, y in ((.3,.3),(W-.3,.3),(W-.3,H-.3),(.3,H-.3)): o.Append(FromMM(x), FromMM(y))
+    for x, y in ((.4,.4),(W-.4,.4),(W-.4,H-.4),(.4,H-.4)): o.Append(FromMM(x), FromMM(y))
     b.Add(z)
 def silk(s, x, y, size=0.9, layer=pcbnew.F_SilkS):
     q = pcbnew.PCB_TEXT(b); q.SetText(s); q.SetPosition(mm(x, y)); q.SetLayer(layer); q.SetTextSize(mm(size, size)); q.SetTextThickness(FromMM(0.15))

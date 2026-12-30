@@ -52,9 +52,13 @@ def symbol(lid):
 body, pins, segs, ends = [], {}, [], []
 def f(v): return f"{v:.4f}".rstrip("0").rstrip(".")
 def mm(x, y): return f((x + OX) * U), f((y + OY) * U)
-def place(ref, lid, x, y, rot=0, unit=1, value=None, fp="", txt=None, fields=()):
+LCSC = {"10uF 25V": "C15850", "10uF": "C19702", "100nF": "C1525", "1uF": "C52923", "100pF": "C1546", "B5819WS": "C7420331", "RED": "C84256",
+        "50mA PTC": "C7472511", "MMBT3904": "C20526", "100k": "C25741", "2k": "C4109", "1k": "C11702", "4.7k": "C25900", "3.3k": "C25890",
+        "100": "C25076", "22k": "C25768", "ATtiny402-SS": "C2053235", "ZTS6117": "C481300", "HT7533S": "C347215", "MCP6001T-E/OT(UMW)": "C32713104"}
+def place(ref, lid, x, y, rot=0, unit=1, value=None, fp="", txt=None):
     s = symbol(lid); name = lid.split(":")[1]
     value = value or name; nums = []
+    fields = [("LCSC", LCSC[value])] if value in LCSC else []
     for sub in kids(s, "symbol"):
         if int(sub[1].rsplit("_", 2)[1]) not in (0, unit): continue
         for p in kids(sub, "pin"):
@@ -72,7 +76,7 @@ def place(ref, lid, x, y, rot=0, unit=1, value=None, fp="", txt=None, fields=())
         ang = 90 if rot in (90, 270) else 0
         return f'(property "{k}" "{v}" (at {X} {Y} {ang}) {"(hide yes)" if hide else ""} (effects (font (size 1.27 1.27)) {j}))'
     X, Y = mm(x, y)
-    body.append(f'''(symbol (lib_id "{lid}") (at {X} {Y} {rot}) (unit {unit}) (exclude_from_sim no) (in_bom {"no" if ref[:2] in ("TP", "H1") else "yes"}) (on_board yes) (dnp no) (uuid "{uid()}")
+    body.append(f'''(symbol (lib_id "{lid}") (at {X} {Y} {rot}) (unit {unit}) (exclude_from_sim no) (in_bom {"no" if ref[:2] in ("TP", "H1", "J1") else "yes"}) (on_board yes) (dnp no) (uuid "{uid()}")
 {prop("Reference", ref, t1, power, just)} {prop("Value", value, t2, False, "" if power else just)} {prop("Footprint", fp, (0,0), True)} {prop("Datasheet", "", (0,0), True)}
 {" ".join(prop(k, v, (0,0), True) for k, v in fields)}
 {" ".join(f'(pin "{n}" (uuid "{uid()}"))' for n in nums)}
@@ -105,13 +109,13 @@ def chain(*pts):
 # microphone
 pwr("+3V3", 24, 36); wire((24,36),(24,38)); R("R1","1k",24,41); chain((24,44),(24,46),(24,48))
 C("C3","10uF",14,51,fp=C6); wire((14,48),(14,46),(24,46)); wire((14,54),(14,56)); pwr("GND",14,56); label("VMIC",16,46)
-place("MK1","sound-led:ZTS6117",24,54,fp="sound-led:MEMS_Mic_TopPort_2.75x1.85mm",txt=((5,-5),(5,-3)),fields=(("LCSC","C481300"),))
+place("MK1","sound-led:ZTS6117",24,54,fp="sound-led:MEMS_Mic_TopPort_2.75x1.85mm",txt=((5,-5),(5,-3)))
 wire((23,60),(23,62)); wire((25,60),(25,62)); wire((23,62),(25,62)); pwr("GND",23,62)
 wire((30,54),(30,58)); wire((30,58),(31,58)); label("MIC",30,55)
 C("C4","100nF",34,58,90)
 # preamp, gain 51, 16 kHz low-pass
 chain((37,58),(38,58),(46,58)); R("R3","100k",38,63); wire((38,58),(38,60)); wire((38,66),(38,69)); label("VREF",38,69,"right")
-place("U1","Amplifier_Operational:MCP6001-OT",52,60,value="MCP6001T-E/OT(UMW)",fp="Package_TO_SOT_SMD:SOT-23-5",txt=((4,-6),(4,-4)),fields=(("LCSC","C32713104"),))
+place("U1","Amplifier_Operational:MCP6001-OT",52,60,value="MCP6001T-E/OT(UMW)",fp="Package_TO_SOT_SMD:SOT-23-5",txt=((4,-6),(4,-4)))
 wire((50,54),(50,52)); pwr("+3V3",50,52); wire((50,66),(50,68)); pwr("GND",50,68)
 wire((46,62),(44,62),(44,76)); wire((44,76),(49,76)); R("R6","100k",52,76,90); wire((55,76),(60,76)); wire((60,76),(60,60)); wire((58,60),(60,60))
 wire((44,76),(44,84)); wire((44,84),(49,84)); C("C9","100pF",52,84,90); wire((55,84),(60,84),(60,76))
@@ -139,7 +143,7 @@ chain((40,124),(44,124),(48,124),(54,124),(60,124)); label("VP",41,124); pwr("PW
 C("C1","10uF 25V",48,129,fp=C8,txt=((-9,1),(-9,3))); wire((48,124),(48,126)); wire((48,132),(48,134)); pwr("GND",48,134)
 R("R12","100k",54,129); wire((54,124),(54,126)); chain((54,132),(54,134),(54,136)); R("R13","22k",54,139); wire((54,142),(54,144)); pwr("GND",54,144)
 wire((54,134),(56,134)); label("VSENSE",56,134)
-place("U2","sound-led:HT7533S",66,124,fp="Package_TO_SOT_SMD:SOT-23",txt=((0,-7),(0,-5)),fields=(("LCSC","C347215"),))
+place("U2","sound-led:HT7533S",66,124,fp="Package_TO_SOT_SMD:SOT-23",txt=((0,-7),(0,-5)))
 chain((72,124),(76,124)); wire((76,124),(76,121)); pwr("+3V3",76,121); wire((76,124),(76,126)); C("C2","10uF",76,129,fp=C6); wire((76,132),(76,134)); pwr("GND",76,134)
 wire((66,130),(66,132)); pwr("GND",66,132)
 for ref, x in (("C7",86),("C8",93)): C(ref,"100nF",x,129); wire((x,126),(x,124)); pwr("+3V3",x,124); wire((x,132),(x,134)); pwr("GND",x,134)

@@ -1919,14 +1919,14 @@
 (wire (pts (xy 68.58 27.94) (xy 68.58 30.48)) (stroke (width 0) (type default)) (uuid "ad4b76b1-0926-5464-8f4c-8bcfad09b17e"))
 (symbol (lib_id "Device:R") (at 68.58 34.29 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "549f6052-bcd7-5aaf-9280-f7530afec47d")
 (property "Reference" "R1" (at 71.374 33.02 0)  (effects (font (size 1.27 1.27)) (justify left))) (property "Value" "1k" (at 71.374 35.56 0)  (effects (font (size 1.27 1.27)) (justify left))) (property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 68.58 34.29 0) (hide yes) (effects (font (size 1.27 1.27)) )) (property "Datasheet" "" (at 68.58 34.29 0) (hide yes) (effects (font (size 1.27 1.27)) ))
-
+(property "LCSC" "C11702" (at 68.58 34.29 0) (hide yes) (effects (font (size 1.27 1.27)) ))
 (pin "1" (uuid "a8c4475c-c791-5f6b-a346-03896ed68541")) (pin "2" (uuid "e2406d9c-697d-5aab-89c9-7c24112d1303"))
 (instances (project "sound-led" (path "/b2744d5e-2ceb-5d4d-b39a-ebfc45a8d186" (reference "R1") (unit 1)))))
 (wire (pts (xy 68.58 38.1) (xy 68.58 40.64)) (stroke (width 0) (type default)) (uuid "3ef53143-33bd-5c67-9efa-1757444298f9"))
 (wire (pts (xy 68.58 40.64) (xy 68.58 43.18)) (stroke (width 0) (type default)) (uuid "33f464bb-cd54-53cf-ae9a-a82137a8b006"))
 (symbol (lib_id "Device:C") (at 55.88 46.99 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "9447e65c-cc7d-552d-a205-e3ebe138b354")
 (property "Reference" "C3" (at 58.674 45.72 0)  (effects (font (size 1.27 1.27)) (justify left))) (property "Value" "10uF" (at 58.674 48.26 0)  (effects (font (size 1.27 1.27)) (justify left))) (property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 55.88 46.99 0) (hide yes) (effects (font (size 1.27 1.27)) )) (property "Datasheet" "" (at 55.88 46.99 0) (hide yes) (effects (font (size 1.27 1.27)) ))
-
+(property "LCSC" "C19702" (at 55.88 46.99 0) (hide yes) (effects (font (size 1.27 1.27)) ))
 (pin "1" (uuid "9c5cf9e9-a2e0-5136-9829-74ccd0e12b4d")) (pin "2" (uuid "bb63e932-fb55-58cd-a325-b600d0fff16b"))
 (instances (project "sound-led" (path "/b2744d5e-2ceb-5d4d-b39a-ebfc45a8d186" (reference "C3") (unit 1)))))
 (wire (pts (xy 55.88 43.18) (xy 55.88 40.64)) (stroke (width 0) (type default)) (uuid "cc40be4a-68f8-50ef-aa33-fabda68fee31"))
@@ -1956,14 +1956,14 @@
 (label "MIC" (at 76.2 52.07 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "aaaccb85-beea-5f4e-8446-56e4f5b449b7"))
 (symbol (lib_id "Device:C") (at 81.28 55.88 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "26faf8ba-f8a3-5d73-9981-f50794d8e4f3")
 (property "Reference" "C4" (at 81.28 51.562 90)  (effects (font (size 1.27 1.27)) )) (property "Value" "100nF" (at 81.28 60.198 90)  (effects (font (size 1.27 1.27)) )) (property "Footprint" "Capacitor_SMD:C_0402_1005Metric" (at 81.28 55.88 90) (hide yes) (effects (font (size 1.27 1.27)) )) (property "Datasheet" "" (at 81.28 55.88 90) (hide yes) (effects (font (size 1.27 1.27)) ))
-
+(property "LCSC" "C1525" (at 81.28 55.88 90) (hide yes) (effects (font (size 1.27 1.27)) ))
 (pin "1" (uuid "c0aa03f7-be67-512a-a6da-f1fa29984d97")) (pin "2" (uuid "106a8139-357c-5fea-8f33-f6ee91eb47b8"))
 (instances (project "sound-led" (path "/b2744d5e-2ceb-5d4d-b39a-ebfc45a8d186" (reference "C4") (unit 1)))))
 (wire (pts (xy 85.09 55.88) (xy 86.36 55.88)) (stroke (width 0) (type default)) (uuid "d2d66773-604b-5447-af95-a18ffabae427"))
 (wire (pts (xy 86.36 55.88) (xy 96.52 55.88)) (stroke (width 0) (type default)) (uuid "e549da23-ca07-5cb9-88f6-3c2ba4272d07"))
 (symbol (lib_id "Device:R") (at 86.36 62.23 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "4c22826b-d116-5f00-8d55-658460e598ff")
 (property "Reference" "R3" (at 89.154 60.96 0)  (effects (font (size 1.27 1.27)) (justify left))) (property "Value" "100k" (at 89.154 63.5 0)  (effects (font (size 1.27 1.27)) (justify left))) (property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 86.36 62.23 0) (hide yes) (effects (font (size 1.27 1.27)) )) (property "Datasheet" "" (at 86.36 62.23 0) (hide yes) (effects (font (size 1.27 1.27)) ))
-
+(property "LCSC" "C25741" (at 86.36 62.23 0) (hide yes) (effects (font (size 1.27 1.27)) ))
 (pin "1" (uuid "c4abfe84-8b85-533e-b3b9-abb6e01569e5")) (pin "2" (uuid "76299058-dac2-5c8c-99bb-8a6344b9434a"))
 (instances (project "sound-led" (path "/b2744d5e-2ceb-5d4d-b39a-ebfc45a8d186" (reference "R3") (unit 1)))))
 (wire (pts (xy 86.36 55.88) (xy 86.36 58.42)) (stroke (width 0) (type default)) (uuid "9e85aae3-bd37-574d-87df-6ccd2d516767"))
@@ -1991,7 +1991,7 @@
 (wire (pts (xy 93.98 78.74) (xy 100.33 78.74)) (stroke (width 0) (type default)) (uuid "94542021-8e22-5833-9362-a6784d025656"))
 (symbol (lib_id "Device:R") (at 104.14 78.74 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "22f57afe-9f46-57ad-b460-88ee3fe7d2e4")
 (property "Reference" "R6" (at 104.14 74.422 90)  (effects (font (size 1.27 1.27)) )) (property "Value" "100k" (at 104.14 83.058 90)  (effects (font (size 1.27 1.27)) )) (property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 104.14 78.74 90) (hide yes) (effects (font (size 1.27 1.27)) )) (property "Datasheet" "" (at 104.14 78.74 90) (hide yes) (effects (font (size 1.27 1.27)) ))
-
+(property "LCSC" "C25741" (at 104.14 78.74 90) (hide yes) (effects (font (size 1.27 1.27)) ))
 (pin "1" (uuid "e231234e-1ced-5dc9-bb55-ef8c286ccdce")) (pin "2" (uuid "c8110ab5-5d95-556b-8b71-b3311c755e35"))
 (instances (project "sound-led" (path "/b2744d5e-2ceb-5d4d-b39a-ebfc45a8d186" (reference "R6") (unit 1)))))
 (wire (pts (xy 107.95 78.74) (xy 114.3 78.74)) (stroke (width 0) (type default)) (uuid "f67af2a9-d905-596a-b413-0f377ae3801c"))
@@ -2001,7 +2001,7 @@
 (wire (pts (xy 93.98 88.9) (xy 100.33 88.9)) (stroke (width 0) (type default)) (uuid "3375fe9a-92d1-5b75-9310-4947862cdd2f"))
 (symbol (lib_id "Device:C") (at 104.14 88.9 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "55850cc5-0a1a-5d95-9a0a-ebd9881f4914")
 (property "Reference" "C9" (at 104.14 84.582 90)  (effects (font (size 1.27 1.27)) )) (property "Value" "100pF" (at 104.14 93.218 90)  (effects (font (size 1.27 1.27)) )) (property "Footprint" "Capacitor_SMD:C_0402_1005Metric" (at 104.14 88.9 90) (hide yes) (effects (font (size 1.27 1.27)) )) (property "Datasheet" "" (at 104.14 88.9 90) (hide yes) (effects (font (size 1.27 1.27)) ))
-
+(property "LCSC" "C1546" (at 104.14 88.9 90) (hide yes) (effects (font (size 1.27 1.27)) ))
 (pin "1" (uuid "efbb1fd0-40a0-56b9-958f-3b688ad68536")) (pin "2" (uuid "2b0922b7-771e-5a06-bcf4-e1e20c8e6c14"))
 (instances (project "sound-led" (path "/b2744d5e-2ceb-5d4d-b39a-ebfc45a8d186" (reference "C9") (unit 1)))))
 (wire (pts (xy 107.95 88.9) (xy 114.3 88.9)) (stroke (width 0) (type default)) (uuid "aeef4cbe-3b42-53cd-969e-3af94e46a730"))
@@ -2009,13 +2009,13 @@
 (wire (pts (xy 93.98 88.9) (xy 93.98 91.44)) (stroke (width 0) (type default)) (uuid "3c7fe816-a99b-561c-8a2b-9133f0fb2a2c"))
 (symbol (lib_id "Device:R") (at 93.98 95.25 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "126d971c-ccef-5b75-bcc2-ff2d69c1f9de")
 (property "Reference" "R7" (at 96.774 93.98 0)  (effects (font (size 1.27 1.27)) (justify left))) (property "Value" "2k" (at 96.774 96.52 0)  (effects (font (size 1.27 1.27)) (justify left))) (property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 93.98 95.25 0) (hide yes) (effects (font (size 1.27 1.27)) )) (property "Datasheet" "" (at 93.98 95.25 0) (hide yes) (effects (font (size 1.27 1.27)) ))
-
+(property "LCSC" "C4109" (at 93.98 95.25 0) (hide yes) (effects (font (size 1.27 1.27)) ))
 (pin "1" (uuid "0ce82370-d620-5ca6-a955-465eda579fd1")) (pin "2" (uuid "f8cc31a8-7fc3-549a-b35e-a9bfd3b61676"))
 (instances (project "sound-led" (path "/b2744d5e-2ceb-5d4d-b39a-ebfc45a8d186" (reference "R7") (unit 1)))))
 (wire (pts (xy 93.98 99.06) (xy 93.98 101.6)) (stroke (width 0) (type default)) (uuid "6da4d20f-ed91-56fe-98cc-3dcae887a012"))
 (symbol (lib_id "Device:C") (at 93.98 105.41 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "27a2691f-e4b3-5729-bccd-6efa64a61504")
 (property "Reference" "C6" (at 96.774 104.14 0)  (effects (font (size 1.27 1.27)) (justify left))) (property "Value" "1uF" (at 96.774 106.68 0)  (effects (font (size 1.27 1.27)) (justify left))) (property "Footprint" "Capacitor_SMD:C_0402_1005Metric" (at 93.98 105.41 0) (hide yes) (effects (font (size 1.27 1.27)) )) (property "Datasheet" "" (at 93.98 105.41 0) (hide yes) (effects (font (size 1.27 1.27)) ))
-
+(property "LCSC" "C52923" (at 93.98 105.41 0) (hide yes) (effects (font (size 1.27 1.27)) ))
 (pin "1" (uuid "28b1a2ca-9840-5ac0-9f3e-afa6ba806942")) (pin "2" (uuid "6e77f763-3b68-5051-818d-9caf2e53dcad"))
 (instances (project "sound-led" (path "/b2744d5e-2ceb-5d4d-b39a-ebfc45a8d186" (reference "C6") (unit 1)))))
 (wire (pts (xy 93.98 109.22) (xy 93.98 111.76)) (stroke (width 0) (type default)) (uuid "c560f578-d651-5301-99cf-3ada81373910"))
@@ -2028,7 +2028,7 @@
 (label "AUDIO" (at 116.84 58.42 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "6079c9af-f77a-500d-b931-80ea4fa38cb1"))
 (symbol (lib_id "MCU_Microchip_ATtiny:ATtiny402-SS") (at 144.78 66.04 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "8d710c4b-eef4-5d12-b2ea-46f79184e1a3")
 (property "Reference" "U3" (at 147.32 46.99 0)  (effects (font (size 1.27 1.27)) (justify left))) (property "Value" "ATtiny402-SS" (at 147.32 49.53 0)  (effects (font (size 1.27 1.27)) (justify left))) (property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm" (at 144.78 66.04 0) (hide yes) (effects (font (size 1.27 1.27)) )) (property "Datasheet" "" (at 144.78 66.04 0) (hide yes) (effects (font (size 1.27 1.27)) ))
-
+(property "LCSC" "C2053235" (at 144.78 66.04 0) (hide yes) (effects (font (size 1.27 1.27)) ))
 (pin "1" (uuid "09f8327e-952d-5c31-a019-26f37eb579d9")) (pin "2" (uuid "bdbf7ba2-79e4-529a-ae8b-2ffcb959cbf1")) (pin "3" (uuid "54004e99-89a2-5e5f-adec-efe3084544eb")) (pin "4" (uuid "ba27b85f-1a67-5205-9d3f-bc6a49dd8008")) (pin "5" (uuid "c631e45c-a093-5867-b2a8-f7af92cf562e")) (pin "6" (uuid "5ce7a69b-5755-5a63-bc48-01a62c778c8c")) (pin "7" (uuid "54718f78-4d36-526d-8eca-2f5306b432d6")) (pin "8" (uuid "0403c8c3-e019-56b5-9d37-2e05f4760c5a"))
 (instances (project "sound-led" (path "/b2744d5e-2ceb-5d4d-b39a-ebfc45a8d186" (reference "U3") (unit 1)))))
 (wire (pts (xy 144.78 50.8) (xy 144.78 48.26)) (stroke (width 0) (type default)) (uuid "6ee6ea81-56cf-5f5f-aca8-0c6046a034ad"))
@@ -2056,7 +2056,7 @@
 (label "PWM" (at 161.29 71.12 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "2c6edcb5-a252-5f3e-97f5-bd6de288af84"))
 (symbol (lib_id "Device:R") (at 181.61 71.12 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "227e0c4e-5497-5ddf-ac6d-41e3c7ddf1d7")
 (property "Reference" "R8" (at 181.61 66.802 90)  (effects (font (size 1.27 1.27)) )) (property "Value" "4.7k" (at 181.61 75.438 90)  (effects (font (size 1.27 1.27)) )) (property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 181.61 71.12 90) (hide yes) (effects (font (size 1.27 1.27)) )) (property "Datasheet" "" (at 181.61 71.12 90) (hide yes) (effects (font (size 1.27 1.27)) ))
-
+(property "LCSC" "C25900" (at 181.61 71.12 90) (hide yes) (effects (font (size 1.27 1.27)) ))
 (pin "1" (uuid "cb67b7bb-5f06-5144-8166-8e85792afafc")) (pin "2" (uuid "930b2465-bcb2-5177-93b7-646239455025"))
 (instances (project "sound-led" (path "/b2744d5e-2ceb-5d4d-b39a-ebfc45a8d186" (reference "R8") (unit 1)))))
 (wire (pts (xy 185.42 71.12) (xy 187.96 71.12)) (stroke (width 0) (type default)) (uuid "859c8e2a-9730-5db8-bd21-62b07fc9bec6"))
@@ -2064,7 +2064,7 @@
 (wire (pts (xy 187.96 71.12) (xy 187.96 73.66)) (stroke (width 0) (type default)) (uuid "06f2f6ab-64e7-58a7-a3c3-f3b6a80a6cca"))
 (symbol (lib_id "Device:R") (at 187.96 77.47 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "f5dda71c-0abf-52c7-acec-15aaf1b613ba")
 (property "Reference" "R9" (at 190.754 76.2 0)  (effects (font (size 1.27 1.27)) (justify left))) (property "Value" "3.3k" (at 190.754 78.74 0)  (effects (font (size 1.27 1.27)) (justify left))) (property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 187.96 77.47 0) (hide yes) (effects (font (size 1.27 1.27)) )) (property "Datasheet" "" (at 187.96 77.47 0) (hide yes) (effects (font (size 1.27 1.27)) ))
-
+(property "LCSC" "C25890" (at 187.96 77.47 0) (hide yes) (effects (font (size 1.27 1.27)) ))
 (pin "1" (uuid "ebb866b2-bdd9-5d3d-b9eb-901d53c17575")) (pin "2" (uuid "7b1e8657-26a3-55c7-aaa7-e2abe3f3429b"))
 (instances (project "sound-led" (path "/b2744d5e-2ceb-5d4d-b39a-ebfc45a8d186" (reference "R9") (unit 1)))))
 (wire (pts (xy 187.96 81.28) (xy 187.96 83.82)) (stroke (width 0) (type default)) (uuid "b4426e38-fe99-5ec1-899a-a7cc1e6229dc"))
@@ -2075,13 +2075,13 @@
 (instances (project "sound-led" (path "/b2744d5e-2ceb-5d4d-b39a-ebfc45a8d186" (reference "#PWR09") (unit 1)))))
 (symbol (lib_id "Transistor_BJT:MMBT3904") (at 198.12 71.12 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "f1a9105a-e3f3-5aab-9a72-0419c7b57cd9")
 (property "Reference" "Q1" (at 203.2 69.85 0)  (effects (font (size 1.27 1.27)) (justify left))) (property "Value" "MMBT3904" (at 203.2 72.39 0)  (effects (font (size 1.27 1.27)) (justify left))) (property "Footprint" "Package_TO_SOT_SMD:SOT-23" (at 198.12 71.12 0) (hide yes) (effects (font (size 1.27 1.27)) )) (property "Datasheet" "" (at 198.12 71.12 0) (hide yes) (effects (font (size 1.27 1.27)) ))
-
+(property "LCSC" "C20526" (at 198.12 71.12 0) (hide yes) (effects (font (size 1.27 1.27)) ))
 (pin "1" (uuid "cc8481ac-531e-5c2d-b5e5-2213647b7722")) (pin "2" (uuid "4ef7061a-1fec-5216-b924-844d7bf5be00")) (pin "3" (uuid "f2a0b3fb-c14d-58f7-86ba-65b5f637599f"))
 (instances (project "sound-led" (path "/b2744d5e-2ceb-5d4d-b39a-ebfc45a8d186" (reference "Q1") (unit 1)))))
 (wire (pts (xy 200.66 76.2) (xy 200.66 78.74)) (stroke (width 0) (type default)) (uuid "024d411f-f15f-57b0-b1b9-5f8e4b537a6c"))
 (symbol (lib_id "Device:R") (at 200.66 82.55 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "9b9140f7-4993-5433-80cb-f76f89bf5bbb")
 (property "Reference" "R10" (at 203.454 81.28 0)  (effects (font (size 1.27 1.27)) (justify left))) (property "Value" "100" (at 203.454 83.82 0)  (effects (font (size 1.27 1.27)) (justify left))) (property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 200.66 82.55 0) (hide yes) (effects (font (size 1.27 1.27)) )) (property "Datasheet" "" (at 200.66 82.55 0) (hide yes) (effects (font (size 1.27 1.27)) ))
-
+(property "LCSC" "C25076" (at 200.66 82.55 0) (hide yes) (effects (font (size 1.27 1.27)) ))
 (pin "1" (uuid "839f982a-c166-51e1-bbb3-fae2955272cd")) (pin "2" (uuid "281ba614-acc0-58c7-acce-fed5f88cca7c"))
 (instances (project "sound-led" (path "/b2744d5e-2ceb-5d4d-b39a-ebfc45a8d186" (reference "R10") (unit 1)))))
 (wire (pts (xy 200.66 86.36) (xy 200.66 88.9)) (stroke (width 0) (type default)) (uuid "a81da47b-a0ec-5c98-ba14-4a7612d48f5a"))
@@ -2092,19 +2092,19 @@
 (instances (project "sound-led" (path "/b2744d5e-2ceb-5d4d-b39a-ebfc45a8d186" (reference "#PWR10") (unit 1)))))
 (symbol (lib_id "Device:LED") (at 200.66 49.53 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "01e2f2a9-5f2e-5c94-a4d3-8683af688fed")
 (property "Reference" "D2" (at 196.85 48.26 90)  (effects (font (size 1.27 1.27)) (justify left))) (property "Value" "RED" (at 196.85 50.8 90)  (effects (font (size 1.27 1.27)) (justify left))) (property "Footprint" "LED_SMD:LED_0805_2012Metric" (at 200.66 49.53 90) (hide yes) (effects (font (size 1.27 1.27)) )) (property "Datasheet" "" (at 200.66 49.53 90) (hide yes) (effects (font (size 1.27 1.27)) ))
-
+(property "LCSC" "C84256" (at 200.66 49.53 90) (hide yes) (effects (font (size 1.27 1.27)) ))
 (pin "1" (uuid "e81e4d21-3f5b-58ed-9b3a-b68ce8b1b475")) (pin "2" (uuid "4000f217-ac46-5d93-8953-87709c69a968"))
 (instances (project "sound-led" (path "/b2744d5e-2ceb-5d4d-b39a-ebfc45a8d186" (reference "D2") (unit 1)))))
 (symbol (lib_id "Device:LED") (at 200.66 59.69 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "935afa19-dde0-5dc2-8213-e25b26a3ab1d")
 (property "Reference" "D3" (at 196.85 58.42 90)  (effects (font (size 1.27 1.27)) (justify left))) (property "Value" "RED" (at 196.85 60.96 90)  (effects (font (size 1.27 1.27)) (justify left))) (property "Footprint" "LED_SMD:LED_0805_2012Metric" (at 200.66 59.69 90) (hide yes) (effects (font (size 1.27 1.27)) )) (property "Datasheet" "" (at 200.66 59.69 90) (hide yes) (effects (font (size 1.27 1.27)) ))
-
+(property "LCSC" "C84256" (at 200.66 59.69 90) (hide yes) (effects (font (size 1.27 1.27)) ))
 (pin "1" (uuid "b8db4edc-56d8-5018-8eeb-61c200325199")) (pin "2" (uuid "00837a78-3ea6-5c48-b2b0-429e96a53015"))
 (instances (project "sound-led" (path "/b2744d5e-2ceb-5d4d-b39a-ebfc45a8d186" (reference "D3") (unit 1)))))
 (wire (pts (xy 200.66 53.34) (xy 200.66 55.88)) (stroke (width 0) (type default)) (uuid "253f4775-03b3-5851-b59d-e3fae0774297"))
 (wire (pts (xy 200.66 63.5) (xy 200.66 66.04)) (stroke (width 0) (type default)) (uuid "5978f41f-2bb1-545a-a746-eec1755e9c0a"))
 (wire (pts (xy 200.66 45.72) (xy 200.66 40.64)) (stroke (width 0) (type default)) (uuid "8a0c5b0d-e2cf-54f0-b445-67dfea8e823f"))
 (label "VP" (at 200.66 40.64 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "fd127465-ef46-5303-ad6b-40fcd9891dbe"))
-(symbol (lib_id "Connector_Generic:Conn_01x04") (at 55.88 144.78 180) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "adc212d1-a018-590d-b002-4fda72b152f7")
+(symbol (lib_id "Connector_Generic:Conn_01x04") (at 55.88 144.78 180) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "adc212d1-a018-590d-b002-4fda72b152f7")
 (property "Reference" "J1" (at 55.88 135.89 0)  (effects (font (size 1.27 1.27)) )) (property "Value" "12V in/out" (at 55.88 151.13 0)  (effects (font (size 1.27 1.27)) )) (property "Footprint" "sound-led:WirePads_1x04_P2.4mm" (at 55.88 144.78 0) (hide yes) (effects (font (size 1.27 1.27)) )) (property "Datasheet" "" (at 55.88 144.78 0) (hide yes) (effects (font (size 1.27 1.27)) ))
 
 (pin "1" (uuid "76c30dd3-0331-5dc7-8579-753bc0265ce6")) (pin "2" (uuid "20860b75-dd1b-5e62-8ce3-51561bfcb79c")) (pin "3" (uuid "4f6652dc-e2bf-5241-a703-8f5a7c921354")) (pin "4" (uuid "996b3ca5-e249-515d-a38c-4434c949d4eb"))
@@ -2142,12 +2142,12 @@
 (instances (project "sound-led" (path "/b2744d5e-2ceb-5d4d-b39a-ebfc45a8d186" (reference "#FLG14") (unit 1)))))
 (symbol (lib_id "Device:Polyfuse") (at 77.47 139.7 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "6a7b3ed0-e1d5-5ca4-b979-186b46513df4")
 (property "Reference" "F1" (at 74.93 143.51 90)  (effects (font (size 1.27 1.27)) (justify left))) (property "Value" "50mA PTC" (at 74.93 146.05 90)  (effects (font (size 1.27 1.27)) (justify left))) (property "Footprint" "Fuse:Fuse_0603_1608Metric" (at 77.47 139.7 90) (hide yes) (effects (font (size 1.27 1.27)) )) (property "Datasheet" "" (at 77.47 139.7 90) (hide yes) (effects (font (size 1.27 1.27)) ))
-
+(property "LCSC" "C7472511" (at 77.47 139.7 90) (hide yes) (effects (font (size 1.27 1.27)) ))
 (pin "1" (uuid "a9502322-ad92-5bab-a552-bdc3cb035e3c")) (pin "2" (uuid "42d58bb2-d44c-5196-8848-1efbbb260d15"))
 (instances (project "sound-led" (path "/b2744d5e-2ceb-5d4d-b39a-ebfc45a8d186" (reference "F1") (unit 1)))))
 (symbol (lib_id "Device:D_Schottky") (at 85.09 139.7 180) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "783acd13-51cb-54b3-801c-044ac7e4ead3")
 (property "Reference" "D1" (at 86.36 143.51 0)  (effects (font (size 1.27 1.27)) (justify left))) (property "Value" "B5819WS" (at 86.36 146.05 0)  (effects (font (size 1.27 1.27)) (justify left))) (property "Footprint" "Diode_SMD:D_SOD-323" (at 85.09 139.7 0) (hide yes) (effects (font (size 1.27 1.27)) )) (property "Datasheet" "" (at 85.09 139.7 0) (hide yes) (effects (font (size 1.27 1.27)) ))
-
+(property "LCSC" "C7420331" (at 85.09 139.7 0) (hide yes) (effects (font (size 1.27 1.27)) ))
 (pin "1" (uuid "5d6f8da7-e1c1-5ad8-88a8-8ec8871d9359")) (pin "2" (uuid "daf90e2b-b5f1-519c-9e7b-ec6f60e44a9f"))
 (instances (project "sound-led" (path "/b2744d5e-2ceb-5d4d-b39a-ebfc45a8d186" (reference "D1") (unit 1)))))
 (wire (pts (xy 88.9 139.7) (xy 93.98 139.7)) (stroke (width 0) (type default)) (uuid "978af5f0-4dee-50c1-8d4c-ddcfd83cdb73"))
@@ -2162,7 +2162,7 @@
 (instances (project "sound-led" (path "/b2744d5e-2ceb-5d4d-b39a-ebfc45a8d186" (reference "#FLG15") (unit 1)))))
 (symbol (lib_id "Device:C") (at 99.06 146.05 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "22c9c8c2-395e-597c-b52b-c507bba4fe9e")
 (property "Reference" "C1" (at 87.63 147.32 0)  (effects (font (size 1.27 1.27)) (justify left))) (property "Value" "10uF 25V" (at 87.63 149.86 0)  (effects (font (size 1.27 1.27)) (justify left))) (property "Footprint" "Capacitor_SMD:C_0805_2012Metric" (at 99.06 146.05 0) (hide yes) (effects (font (size 1.27 1.27)) )) (property "Datasheet" "" (at 99.06 146.05 0) (hide yes) (effects (font (size 1.27 1.27)) ))
-
+(property "LCSC" "C15850" (at 99.06 146.05 0) (hide yes) (effects (font (size 1.27 1.27)) ))
 (pin "1" (uuid "ecbe6b45-8e68-57c3-9bd4-fc1178990b03")) (pin "2" (uuid "63feddb5-a16b-5e75-8d93-f54dc2ffb4c2"))
 (instances (project "sound-led" (path "/b2744d5e-2ceb-5d4d-b39a-ebfc45a8d186" (reference "C1") (unit 1)))))
 (wire (pts (xy 99.06 139.7) (xy 99.06 142.24)) (stroke (width 0) (type default)) (uuid "82fe8c11-6a84-52e9-a9e9-c99416f96340"))
@@ -2174,7 +2174,7 @@
 (instances (project "sound-led" (path "/b2744d5e-2ceb-5d4d-b39a-ebfc45a8d186" (reference "#PWR16") (unit 1)))))
 (symbol (lib_id "Device:R") (at 106.68 146.05 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "e4e87dd3-d566-5f32-8c98-7b378b59ee9a")
 (property "Reference" "R12" (at 109.474 144.78 0)  (effects (font (size 1.27 1.27)) (justify left))) (property "Value" "100k" (at 109.474 147.32 0)  (effects (font (size 1.27 1.27)) (justify left))) (property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 106.68 146.05 0) (hide yes) (effects (font (size 1.27 1.27)) )) (property "Datasheet" "" (at 106.68 146.05 0) (hide yes) (effects (font (size 1.27 1.27)) ))
-
+(property "LCSC" "C25741" (at 106.68 146.05 0) (hide yes) (effects (font (size 1.27 1.27)) ))
 (pin "1" (uuid "f67196ef-038a-5d5e-80a5-253c19365836")) (pin "2" (uuid "85316565-4b1a-52c9-b30b-5f0ed7c118bb"))
 (instances (project "sound-led" (path "/b2744d5e-2ceb-5d4d-b39a-ebfc45a8d186" (reference "R12") (unit 1)))))
 (wire (pts (xy 106.68 139.7) (xy 106.68 142.24)) (stroke (width 0) (type default)) (uuid "b0935f4c-c5ba-5ad7-b4b7-2631dc727e2b"))
@@ -2182,7 +2182,7 @@
 (wire (pts (xy 106.68 152.4) (xy 106.68 154.94)) (stroke (width 0) (type default)) (uuid "c0103b2f-9113-5d72-b2e7-fb20d1338be7"))
 (symbol (lib_id "Device:R") (at 106.68 158.75 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "6b08b13c-d88c-51a2-a68f-03ee4f96a901")
 (property "Reference" "R13" (at 109.474 157.48 0)  (effects (font (size 1.27 1.27)) (justify left))) (property "Value" "22k" (at 109.474 160.02 0)  (effects (font (size 1.27 1.27)) (justify left))) (property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 106.68 158.75 0) (hide yes) (effects (font (size 1.27 1.27)) )) (property "Datasheet" "" (at 106.68 158.75 0) (hide yes) (effects (font (size 1.27 1.27)) ))
-
+(property "LCSC" "C25768" (at 106.68 158.75 0) (hide yes) (effects (font (size 1.27 1.27)) ))
 (pin "1" (uuid "ee4f8396-0a70-5e3a-9fd5-7da35589a5e9")) (pin "2" (uuid "98b294f0-6eb2-5539-9864-c65237c81050"))
 (instances (project "sound-led" (path "/b2744d5e-2ceb-5d4d-b39a-ebfc45a8d186" (reference "R13") (unit 1)))))
 (wire (pts (xy 106.68 162.56) (xy 106.68 165.1)) (stroke (width 0) (type default)) (uuid "f06e443b-b477-55e1-9efc-4e5df5658923"))
@@ -2208,7 +2208,7 @@
 (wire (pts (xy 134.62 139.7) (xy 134.62 142.24)) (stroke (width 0) (type default)) (uuid "6adb4a74-d4d3-51c0-b36f-0382c31e81bf"))
 (symbol (lib_id "Device:C") (at 134.62 146.05 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "13f543e8-920e-56ba-befa-e569448ffefd")
 (property "Reference" "C2" (at 137.414 144.78 0)  (effects (font (size 1.27 1.27)) (justify left))) (property "Value" "10uF" (at 137.414 147.32 0)  (effects (font (size 1.27 1.27)) (justify left))) (property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 134.62 146.05 0) (hide yes) (effects (font (size 1.27 1.27)) )) (property "Datasheet" "" (at 134.62 146.05 0) (hide yes) (effects (font (size 1.27 1.27)) ))
-
+(property "LCSC" "C19702" (at 134.62 146.05 0) (hide yes) (effects (font (size 1.27 1.27)) ))
 (pin "1" (uuid "e6c18f4e-5d85-54d2-b895-9c1598e22746")) (pin "2" (uuid "a3cf0a55-fd2f-5f4d-83af-eded46b03610"))
 (instances (project "sound-led" (path "/b2744d5e-2ceb-5d4d-b39a-ebfc45a8d186" (reference "C2") (unit 1)))))
 (wire (pts (xy 134.62 149.86) (xy 134.62 152.4)) (stroke (width 0) (type default)) (uuid "22c01a17-467c-5aa6-bbeb-b46a03a5b636"))
@@ -2225,7 +2225,7 @@
 (instances (project "sound-led" (path "/b2744d5e-2ceb-5d4d-b39a-ebfc45a8d186" (reference "#PWR20") (unit 1)))))
 (symbol (lib_id "Device:C") (at 147.32 146.05 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "f90b76f9-28bc-5d96-aff4-fcf195e45489")
 (property "Reference" "C7" (at 150.114 144.78 0)  (effects (font (size 1.27 1.27)) (justify left))) (property "Value" "100nF" (at 150.114 147.32 0)  (effects (font (size 1.27 1.27)) (justify left))) (property "Footprint" "Capacitor_SMD:C_0402_1005Metric" (at 147.32 146.05 0) (hide yes) (effects (font (size 1.27 1.27)) )) (property "Datasheet" "" (at 147.32 146.05 0) (hide yes) (effects (font (size 1.27 1.27)) ))
-
+(property "LCSC" "C1525" (at 147.32 146.05 0) (hide yes) (effects (font (size 1.27 1.27)) ))
 (pin "1" (uuid "30c6d762-893d-579f-9115-8af9b97795ed")) (pin "2" (uuid "86e60912-a125-5d5b-a3d7-22c686ddea60"))
 (instances (project "sound-led" (path "/b2744d5e-2ceb-5d4d-b39a-ebfc45a8d186" (reference "C7") (unit 1)))))
 (wire (pts (xy 147.32 142.24) (xy 147.32 139.7)) (stroke (width 0) (type default)) (uuid "6465662e-84a8-56dc-8b6f-85e2c3583325"))
@@ -2242,7 +2242,7 @@
 (instances (project "sound-led" (path "/b2744d5e-2ceb-5d4d-b39a-ebfc45a8d186" (reference "#PWR22") (unit 1)))))
 (symbol (lib_id "Device:C") (at 156.21 146.05 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "f96bccae-2f44-5496-a032-7659a79d8aae")
 (property "Reference" "C8" (at 159.004 144.78 0)  (effects (font (size 1.27 1.27)) (justify left))) (property "Value" "100nF" (at 159.004 147.32 0)  (effects (font (size 1.27 1.27)) (justify left))) (property "Footprint" "Capacitor_SMD:C_0402_1005Metric" (at 156.21 146.05 0) (hide yes) (effects (font (size 1.27 1.27)) )) (property "Datasheet" "" (at 156.21 146.05 0) (hide yes) (effects (font (size 1.27 1.27)) ))
-
+(property "LCSC" "C1525" (at 156.21 146.05 0) (hide yes) (effects (font (size 1.27 1.27)) ))
 (pin "1" (uuid "74370d48-63d4-5292-b9f9-faa19086b9fd")) (pin "2" (uuid "94275b76-51ed-5ea4-8374-704bd5f61ae8"))
 (instances (project "sound-led" (path "/b2744d5e-2ceb-5d4d-b39a-ebfc45a8d186" (reference "C8") (unit 1)))))
 (wire (pts (xy 156.21 142.24) (xy 156.21 139.7)) (stroke (width 0) (type default)) (uuid "18beaf64-aa2f-5a8f-aab7-d74efaea0847"))
@@ -2265,14 +2265,14 @@
 (wire (pts (xy 168.91 132.08) (xy 168.91 134.62)) (stroke (width 0) (type default)) (uuid "9acb1dbc-5ea0-5a1a-93ab-d67068d72d2d"))
 (symbol (lib_id "Device:R") (at 168.91 138.43 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "b6c85671-69b8-55a1-ab3c-21e326fe0c2e")
 (property "Reference" "R4" (at 171.704 137.16 0)  (effects (font (size 1.27 1.27)) (justify left))) (property "Value" "100k" (at 171.704 139.7 0)  (effects (font (size 1.27 1.27)) (justify left))) (property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 168.91 138.43 0) (hide yes) (effects (font (size 1.27 1.27)) )) (property "Datasheet" "" (at 168.91 138.43 0) (hide yes) (effects (font (size 1.27 1.27)) ))
-
+(property "LCSC" "C25741" (at 168.91 138.43 0) (hide yes) (effects (font (size 1.27 1.27)) ))
 (pin "1" (uuid "b6253673-4a1e-5c5e-9cf7-612e88dfb421")) (pin "2" (uuid "1b820b01-6fe4-5cf5-a607-70ffde99c8fb"))
 (instances (project "sound-led" (path "/b2744d5e-2ceb-5d4d-b39a-ebfc45a8d186" (reference "R4") (unit 1)))))
 (wire (pts (xy 168.91 142.24) (xy 168.91 144.78)) (stroke (width 0) (type default)) (uuid "1757fb43-c497-5903-b628-18b63aaacea4"))
 (wire (pts (xy 168.91 144.78) (xy 168.91 147.32)) (stroke (width 0) (type default)) (uuid "4e3d78e2-b2b9-5282-b892-6fc524b0d087"))
 (symbol (lib_id "Device:R") (at 168.91 151.13 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "68bd1c5b-650f-5ca7-b299-387329b9998a")
 (property "Reference" "R5" (at 171.704 149.86 0)  (effects (font (size 1.27 1.27)) (justify left))) (property "Value" "100k" (at 171.704 152.4 0)  (effects (font (size 1.27 1.27)) (justify left))) (property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 168.91 151.13 0) (hide yes) (effects (font (size 1.27 1.27)) )) (property "Datasheet" "" (at 168.91 151.13 0) (hide yes) (effects (font (size 1.27 1.27)) ))
-
+(property "LCSC" "C25741" (at 168.91 151.13 0) (hide yes) (effects (font (size 1.27 1.27)) ))
 (pin "1" (uuid "feb58c1a-90ad-5419-8aa4-b90f8f1f3798")) (pin "2" (uuid "05e91465-3858-589f-8684-2355c5a01204"))
 (instances (project "sound-led" (path "/b2744d5e-2ceb-5d4d-b39a-ebfc45a8d186" (reference "R5") (unit 1)))))
 (wire (pts (xy 168.91 154.94) (xy 168.91 157.48)) (stroke (width 0) (type default)) (uuid "340cf65f-4c84-559e-9ec5-a5e758e1e96a"))
@@ -2287,7 +2287,7 @@
 (wire (pts (xy 179.07 144.78) (xy 179.07 147.32)) (stroke (width 0) (type default)) (uuid "988fd942-947c-5338-939e-7cfb26938d8a"))
 (symbol (lib_id "Device:C") (at 179.07 151.13 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "949d1bcd-b731-5085-8a3c-9baea7d3533b")
 (property "Reference" "C5" (at 181.864 149.86 0)  (effects (font (size 1.27 1.27)) (justify left))) (property "Value" "1uF" (at 181.864 152.4 0)  (effects (font (size 1.27 1.27)) (justify left))) (property "Footprint" "Capacitor_SMD:C_0402_1005Metric" (at 179.07 151.13 0) (hide yes) (effects (font (size 1.27 1.27)) )) (property "Datasheet" "" (at 179.07 151.13 0) (hide yes) (effects (font (size 1.27 1.27)) ))
-
+(property "LCSC" "C52923" (at 179.07 151.13 0) (hide yes) (effects (font (size 1.27 1.27)) ))
 (pin "1" (uuid "45e5a9c6-f8b9-5580-b1c0-029b4bab795d")) (pin "2" (uuid "06482ca1-678f-5a14-9fdd-14ed643f16bd"))
 (instances (project "sound-led" (path "/b2744d5e-2ceb-5d4d-b39a-ebfc45a8d186" (reference "C5") (unit 1)))))
 (wire (pts (xy 179.07 154.94) (xy 179.07 157.48)) (stroke (width 0) (type default)) (uuid "e230ed2f-6178-55e4-b466-2217a4284602"))
