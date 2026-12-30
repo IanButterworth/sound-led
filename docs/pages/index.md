@@ -1,5 +1,11 @@
 # Sound LED
 
+<iframe src="room.html" title="3D simulation of a clap crossing a town hall under a net of lights" style="width:100%;height:min(75vh,560px);border:0;border-radius:6px" allowfullscreen></iframe>
+
+*A clap crossing a town hall under a net of 558 lights, simulated and slowed about 60 times. Click the floor to clap there.*
+
+[Open the simulation](simulation.md){ .md-button .md-button--primary }
+
 A 40 x 10 mm board that lights up with the loudness around it. Hang hundreds or thousands of them from a net and watch how sound
 moves through a large room. Each board's sensitivity can be set from a laptop over a single data wire, and it works without one too.
 
@@ -41,6 +47,7 @@ fails, the net keeps lighting up with its last settings.
 
 ## Where to go next
 
+- [Simulation](simulation.md): clap anywhere in a town hall and watch the net respond.
 - [Light board](light-board.md): the parts, first tests and firmware.
 - [Net and wiring](net.md): how strands are laid out, wired and hung.
 - [Power](power.md): supplies, fuses, wire sizes and reusing a light net.

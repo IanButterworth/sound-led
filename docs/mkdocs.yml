@@ -28,6 +28,7 @@ theme:
       toggle: {icon: material/weather-sunny, name: Light mode}
 nav:
   - Overview: index.md
+  - Simulation: simulation.md
   - Light board: light-board.md
   - Net and wiring: net.md
   - Power: power.md
@@ -37,6 +38,7 @@ nav:
   - Cost and ordering: ordering.md
 markdown_extensions:
   - admonition
+  - attr_list
   - tables
   - sane_lists
   - toc: {permalink: true}

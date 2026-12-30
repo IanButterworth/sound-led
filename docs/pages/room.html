@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sound LED hall simulation</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b0d12;color:#e8eaee;font:14px/1.4 system-ui,sans-serif;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}canvas:active{cursor:grabbing}
+#now{position:absolute;left:14px;top:12px;pointer-events:none;text-shadow:0 1px 3px #000,0 0 8px #000;font-variant-numeric:tabular-nums}#now small{display:block;color:#a7aeba;font-size:12px}
+#bar{position:absolute;left:0;right:0;bottom:0;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:#0b0d12cc}
+button,select{font:inherit;color:inherit;background:#232833;border:1px solid #485062;border-radius:6px;padding:5px 11px}button{cursor:pointer}
+label{display:flex;gap:7px;align-items:center}input{width:90px}:focus-visible{outline:2px solid #6cc5ff;outline-offset:2px}
+.bare #bar,.bare #now small{display:none}
+</style></head><body>
+<canvas id="c" role="img" aria-label="A wood-panelled town hall with a stage, balconies and a net of red lights overhead. A clap spreads out as a blue shell, bounces around the hall, and lights the net as it passes."></canvas>
+<div id="now"><span id="ms"></span><small>Click the floor or stage to clap there. Drag to look around.</small></div>
+<div id="bar"><button id="clap">Clap</button><button id="run">Pause</button>
+<label>View <select id="view"><option value="balcony">balcony</option><option value="floor">hall floor</option><option value="stage">stage</option><option value="whole">whole hall</option></select></label>
+<label>Hall <select id="crowd"><option value="0">empty</option><option value="6">full of people</option></select></label>
+<label>Speed <input id="speed" type="range" min="-2.3" max="-1" step=".05" value="-1.8"></label></div>
+<script>
+// Metres and milliseconds. x runs from the stage to the back of the hall, y is up, z is across.
+const L = 22, H = 9.5, W = 16, ARCH = [3.5, 12.5, 6.6], DEEP = -6, STAGE = 1.1, APRON = 1.8, SIDE = 3.2, BACK = 18.6, SLAB = [2.8, 3.2], RAIL = 4.1;
+const C = 0.343, END = 170, FLOOR_DB = 55, RANGE_DB = 38, FADE = 1.6;
+const $ = i => document.getElementById(i), cv = $('c'), gl = cv.getContext('webgl', {antialias: true}), query = new URLSearchParams(location.search);
+if (!gl) $('ms').textContent = 'This simulation needs WebGL, which this browser has turned off.';
+
+// ---- The hall ----
+const M = {floor: 1, panel: 2, ceiling: 3, velvet: 4, black: 5, gold: 6, window: 7, rail: 8, seat: 9, boards: 10, plaster: 11, valance: 12, crest: 13, person: 14, stage: 15};
+const mesh = [], solids = [], mirrors = [];
+// A flat rectangle facing +/- along one axis. lo and hi are its corners; loss is in dB per bounce; crowd marks surfaces people sit or stand on.
+function face(axis, sign, lo, hi, mat, out = mesh) {
+  const [u, v] = [0, 1, 2].filter(i => i !== axis), n = [0, 0, 0]; n[axis] = sign;
+  const at = (a, b) => { const p = [...lo]; p[u] = a ? hi[u] : lo[u]; p[v] = b ? hi[v] : lo[v]; return p; };
+  for (const [a, b] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]) out.push(...at(a, b), ...n, mat);
+}
+const mirror = (axis, sign, lo, hi, loss, crowd = 0) => mirrors.push({axis, sign, lo, hi, loss, crowd});
+const solid = (lo, hi, loss, crowd = 0) => solids.push({lo, hi, loss, crowd});
+function block(lo, hi, mat, out) { for (let k = 0; k < 3; k++) { const a = [...hi], b = [...lo]; a[k] = lo[k]; b[k] = hi[k]; face(k, -1, lo, a, mat, out); face(k, 1, b, hi, mat, out); } }
+const both = (axis, sign, lo, hi, mat, loss, crowd) => { face(axis, sign, lo, hi, mat); mirror(axis, sign, lo, hi, loss, crowd); };
+const [Z0, Z1, TOP] = ARCH, T = 1;
+// Shell: what you see and what sound mirrors in, then the thick walls that stop it
+both(1, 1, [0,0,0], [L,0,W], M.floor, 1, 1); both(1, -1, [0,H,0], [L,H,W], M.ceiling, 2);
+both(2, 1, [0,0,0], [L,H,0], M.panel, 1.5); both(2, -1, [0,0,W], [L,H,W], M.panel, 1.5); both(0, -1, [L,0,0], [L,H,W], M.panel, 1.5);
+both(0, 1, [0,0,0], [0,H,Z0], M.panel, 1.5); both(0, 1, [0,0,Z1], [0,H,W], M.panel, 1.5); both(0, 1, [0,TOP,Z0], [0,H,Z1], M.panel, 1.5);
+both(0, 1, [DEEP,0,Z0], [DEEP,TOP,Z1], M.black, 8); face(2, 1, [DEEP,0,Z0], [0,TOP,Z0], M.black); face(2, -1, [DEEP,0,Z1], [0,TOP,Z1], M.black); face(1, -1, [DEEP,TOP,Z0], [0,TOP,Z1], M.black);
+for (const [lo, hi, loss, crowd] of [[[DEEP-T,-T,-T],[L+T,0,W+T],1,1], [[DEEP-T,H,-T],[L+T,H+T,W+T],2], [[0,0,-T],[L,H,0],1.5], [[0,0,W],[L,H,W+T],1.5], [[L,0,-T],[L+T,H,W+T],1.5],
+  [[DEEP-T,0,-T],[0,H,Z0],1.5], [[DEEP-T,0,Z1],[0,H,W+T],1.5], [[DEEP-T,TOP,Z0],[0,H,Z1],1.5], [[DEEP-T,0,Z0],[DEEP,TOP,Z1],8]]) solid(lo, hi, loss, crowd);
+// Stage
+block([DEEP,0,Z0], [APRON,STAGE,Z1], M.stage); solid([DEEP,0,Z0], [APRON,STAGE,Z1], 1); mirror(1, 1, [DEEP,STAGE,Z0], [APRON,STAGE,Z1], 1); mirror(0, 1, [APRON,0,Z0], [APRON,STAGE,Z1], 1);
+for (const [lo, hi] of [[[0,STAGE,Z0-.7],[.3,TOP+.7,Z0]], [[0,STAGE,Z1],[.3,TOP+.7,Z1+.7]], [[0,TOP,Z0],[.3,TOP+.7,Z1]]]) block(lo, hi, M.gold);
+face(0, 1, [.36,TOP-.25,6.9], [.36,TOP+1.55,9.1], M.crest);
+face(0, 1, [-.5,TOP-1.9,Z0], [-.5,TOP,Z1], M.velvet); face(0, 1, [-.35,TOP-.75,Z0+.9], [-.35,TOP-.15,Z1-.9], M.valance);
+face(0, 1, [-1,STAGE,Z0], [-1,TOP,Z0+1.7], M.black); face(0, 1, [-1,STAGE,Z1-1.7], [-1,TOP,Z1], M.black);
+// Balcony on three sides: slab, front rail, two raised rows
+const [LOW, DECK] = SLAB;
+for (const [lo, hi] of [[[0,LOW,0],[L,DECK,SIDE]], [[0,LOW,W-SIDE],[L,DECK,W]], [[BACK,LOW,SIDE],[L,DECK,W-SIDE]]]) {
+  face(1, 1, [lo[0],DECK,lo[2]], hi, M.boards); face(1, -1, lo, [hi[0],LOW,hi[2]], M.plaster); mirror(1, -1, lo, [hi[0],LOW,hi[2]], 1); solid(lo, hi, 2, 1); }
+for (const [lo, hi, axis, sign] of [[[0,LOW-.15,SIDE],[BACK,RAIL,SIDE+.18],2,1], [[0,LOW-.15,W-SIDE-.18],[BACK,RAIL,W-SIDE],2,-1], [[BACK-.18,LOW-.15,SIDE],[BACK,RAIL,W-SIDE],0,-1]]) {
+  block(lo, hi, M.rail); solid(lo, hi, 1); const a = [...lo], b = [...hi]; if (sign > 0) a[axis] = hi[axis]; else b[axis] = lo[axis]; mirror(axis, sign, a, b, 1); }
+const chair = (x, y, z, dx, dz) => { const c = (a, b, h0, h1, w) => { const px = x+dx*(a+b)/2, pz = z+dz*(a+b)/2, hx = dx ? (b-a)/2 : w, hz = dz ? (b-a)/2 : w; block([px-hx,y+h0,pz-hz], [px+hx,y+h1,pz+hz], M.seat); };
+  c(-.05, .38, .38, .46, .22); c(-.12, -.05, .4, .92, .22); };
+for (let row = 0; row < 3; row++) {
+  const up = DECK + row*.42, d = .95*row;
+  if (row) { const t = [[[0,DECK,0],[L,up,SIDE-.5-d]], [[0,DECK,W-SIDE+.5+d],[L,up,W]], [[BACK+.5+d,DECK,SIDE],[L,up,W-SIDE]]]; for (const [lo, hi] of t) block(lo, hi, M.boards); }
+  for (let x = 1; x < BACK-1; x += .55) if (Math.abs(x-9.4) > .6) { chair(x, up, SIDE-.75-d, 0, 1); chair(x, up, W-SIDE+.75+d, 0, -1); }
+  for (let z = SIDE+.4; z < W-SIDE-.2; z += .55) if (Math.abs(z-W/2) > .5) chair(BACK+.75+d, up, z, -1, 0);
+}
+for (const x of [4, 9.4, 14.8]) { face(2, 1, [x-1,5.1,.03], [x+1,8.5,.03], M.window); face(2, -1, [x-1,5.1,W-.03], [x+1,8.5,W-.03], M.window); }
+const person = []; block([-.13,-1.4,-.2], [.13,-.15,.2], M.person, person); block([-.11,-.1,-.11], [.11,.18,.11], M.person, person);
+
+// ---- The net: boards every 0.5 m strung between the balcony rails, sagging in the middle ----
+const NX = 31, NZ = 18, lights = [], strings = [];
+const knot = (i, k) => { const u = i/(NX-1)*2-1, v = k/(NZ-1)*2-1; return [2.6+i*.5, RAIL-.05-.7*(1-u*u)*(1-v*v), W/2+(k-(NZ-1)/2)*.5]; };
+for (let k = 0; k < NZ; k++) for (let i = 0; i < NX; i++) {
+  const p = knot(i, k); lights.push([p[0], p[1]-.12, p[2]]);
+  if (i < NX-1) strings.push(...p, ...knot(i+1, k));
+  if (k < NZ-1) strings.push(...p, ...knot(i, k+1));
+}
+for (const k of [0, 6, 11, NZ-1]) strings.push(...knot(NX-1, k), BACK-.18, RAIL, knot(NX-1, k)[2]);
+for (const k of [0, NZ-1]) { const z = k ? W-SIDE-.18 : SIDE+.18; strings.push(...knot(0, k), .5, RAIL, z); for (let i = 0; i < NX; i += 6) strings.push(...knot(i, k), knot(i, k)[0], RAIL, z); }
+
+// ---- Sound ----
+let src = [1, STAGE+1.5, 8], crowd = 0, t = 0, heard = {i: [], t: [], db: []}, paths;
+function hit(p, d, far) {       // first solid along a line: distance, axis and which solid
+  let best = far, axis = -1, what = null;
+  for (const s of solids) {
+    let a = 0, b = best, k = -1;
+    for (let i = 0; i < 3 && a < b; i++) {
+      if (Math.abs(d[i]) < 1e-9) { if (p[i] <= s.lo[i] || p[i] >= s.hi[i]) a = 1e9; continue; }
+      let u = (s.lo[i]-p[i])/d[i], v = (s.hi[i]-p[i])/d[i]; if (u > v) [u, v] = [v, u];
+      if (u > a) { a = u; k = i; } if (v < b) b = v;
+    }
+    if (a < b && k >= 0) { best = a; axis = k; what = s; }
+  }
+  return {far: best, axis, what};
+}
+const clear = (p, q) => { const d = [q[0]-p[0], q[1]-p[1], q[2]-p[2]]; return hit([p[0]+d[0]*1e-4, p[1]+d[1]*1e-4, p[2]+d[2]*1e-4], d, .9997).axis < 0; };
+const lossOf = m => m.loss + (m.crowd ? crowd : 0);
+const RAYS = 12000, dots = new Float32Array(RAYS*4);
+function clap(at) {
+  src = at || src; t = 0; heard = {i: [], t: [], db: []};
+  // Up to three bounces, exactly: a flat surface acts like a second source behind it, kept only if the whole path is really open.
+  const chain = [], images = [src];
+  const grow = () => {
+    const n = chain.length, s = images[n];
+    lights.forEach((p, i) => {
+      const dist = Math.hypot(p[0]-s[0], p[1]-s[1], p[2]-s[2]); if (dist > END*C) return;
+      const pts = [p]; let q = p, lost = 0;
+      for (let k = n-1; k >= 0; k--) {
+        const m = chain[k], g = images[k+1], a = m.axis, f = (m.lo[a]-q[a])/(g[a]-q[a]); if (!(f > 1e-6 && f < 1)) return;
+        const r = [0,1,2].map(j => q[j]+(g[j]-q[j])*f); r[a] = m.lo[a];
+        for (let j = 0; j < 3; j++) if (j !== a && (r[j] < m.lo[j] || r[j] > m.hi[j])) return;
+        pts.push(r); q = r; lost += lossOf(m);
+      }
+      pts.push(src); const db = 104 - 20*Math.log10(dist+.3) - lost; if (db < FLOOR_DB) return;
+      for (let k = 0; k+1 < pts.length; k++) if (!clear(pts[k], pts[k+1])) return;
+      heard.i.push(i); heard.t.push(dist/C); heard.db.push(db);
+    });
+    if (n < 3) for (const m of mirrors) {
+      if (m === chain[n-1] || (s[m.axis]-m.lo[m.axis])*m.sign <= 1e-6) continue;
+      const g = [...s]; g[m.axis] = 2*m.lo[m.axis]-s[m.axis]; chain.push(m); images.push(g); grow(); chain.pop(); images.pop();
+    }
+  };
+  grow();
+  paths = [];
+  for (let i = 0; i < RAYS; i++) {
+    const y = 1-2*(i+.5)/RAYS, r = Math.sqrt(1-y*y), a = i*2.399963, d = [r*Math.cos(a), y, r*Math.sin(a)]; let p = [...src], run = 0, lost = 0; const legs = [];
+    while (run < END*C && lost < 24) {
+      const h = hit(p, d, 60); legs.push({p: [...p], d: [...d], from: run, to: run+h.far, lost}); if (h.axis < 0) break;
+      run += h.far; p = p.map((v, j) => v+d[j]*(h.far-1e-4)); d[h.axis] *= -1; lost += lossOf(h.what);
+    }
+    paths.push({legs, k: 0});
+  }
+}
+const level = new Float32Array(lights.length), glow = new Float32Array(32);
+function hear() {
+  level.fill(0); const {i, t: when, db} = heard;
+  for (let n = 0; n < i.length; n++) { const late = t-when[n]; if (late < 0) continue; const v = Math.min(1, (db[n]-late*FADE-FLOOR_DB)/RANGE_DB); if (v > level[i[n]]) level[i[n]] = v; }
+  glow.fill(0);
+  lights.forEach((p, n) => { const c = Math.min(3, Math.floor((n%NX)/NX*4)) + 4*Math.min(1, Math.floor(Math.floor(n/NX)/NZ*2)); glow[c*4+3] += level[n]**2*8/lights.length; });
+  for (let c = 0; c < 8; c++) { glow[c*4] = 2.6+(c%4+.5)*3.75; glow[c*4+1] = 3.6; glow[c*4+2] = W/2+(c < 4 ? -2.2 : 2.2); }
+}
+function move() {
+  const r = t*C;
+  paths.forEach((q, i) => { if (r < q.legs[q.k].from) q.k = 0; while (q.k < q.legs.length-1 && r >= q.legs[q.k].to) q.k++;
+    const g = q.legs[q.k], s = r-g.from; for (let j = 0; j < 3; j++) dots[i*4+j] = g.p[j]+g.d[j]*s; dots[i*4+3] = r > g.to ? 0 : Math.min(1, r/6)*.42*10**(-g.lost/16)/(1+r*.05); });
+}
+
+// ---- Drawing ----
+const program = (v, f) => { const p = gl.createProgram();
+  for (const [k, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const o = gl.createShader(k); gl.shaderSource(o, 'precision highp float;'+s); gl.compileShader(o);
+    if (!gl.getShaderParameter(o, gl.COMPILE_STATUS) && !gl.isContextLost()) throw Error(gl.getShaderInfoLog(o)); gl.attachShader(p, o); }
+  gl.linkProgram(p); const at = {}; return {use: () => gl.useProgram(p), a: n => at[n] ??= gl.getAttribLocation(p, n), u: n => at[n] ??= gl.getUniformLocation(p, n)}; };
+const buffer = d => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW); return b; };
+function feed(b, stride, ...list) { gl.bindBuffer(gl.ARRAY_BUFFER, b); let o = 0; for (const [loc, n] of list) { gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, n, gl.FLOAT, false, stride*4, o*4); o += n; } }
+let hall, line, shell, lamp, B;
+function setup() {
+  hall = program(`attribute vec3 a_p,a_n;attribute float a_m;uniform mat4 u_m;uniform vec3 u_o;varying vec3 p,n;varying float m;void main(){p=a_p+u_o;n=a_n;m=a_m;gl_Position=u_m*vec4(p,1.);}`,
+  `varying vec3 p,n;varying float m;uniform vec3 u_e;uniform vec4 u_g[8];
+  float h(vec2 q){return fract(sin(dot(q,vec2(12.99,78.23)))*43758.5);}
+  float box(vec2 q,vec2 c,vec2 s,float e){vec2 d=abs(q-c)-s;return 1.-smoothstep(0.,e,max(d.x,d.y));}
+  float is(float k){return step(abs(m-k),.5);}
+  vec3 panel(vec2 q,vec2 size,vec3 c){vec2 f=fract(q/size)*size;float o=box(f,size*.5,size*.5-.16,.03),i=box(f,size*.5,size*.5-.24,.05);return c*(.75+.1*h(floor(q/size))+.13*sin(q.x*23.+sin(q.y*2.)*3.)*.3)*(1.-.45*(o-i))*(1.+.12*i);}
+  void main(){ if(dot(n,u_e-p)<0.)discard;
+    vec2 q=abs(n.x)>.5?p.zy:abs(n.y)>.5?p.xz:p.xy;vec3 c=vec3(.3);float lit=1.,shine=0.;
+    if(is(1.)>0.){float r=floor(q.y/.11);c=vec3(.62,.36,.16)*(.82+.25*h(vec2(r,floor(q.x/1.7+h(vec2(r,3.))))))*(1.-.25*step(fract(q.y/.11),.05));shine=.5;}
+    else if(is(2.)>0.){c=q.y<2.8?panel(q,vec2(1.4,2.8),vec3(.36,.17,.08)):panel(q-vec2(.3,0.),vec2(2.7,3.35),vec3(.25,.125,.065));c*=1.-.4*box(q,vec2(q.x,9.1),vec2(9.,.05),.05);}
+    else if(is(3.)>0.){vec2 f=abs(fract(q/vec2(2.75,2.667))-.5),g=abs(fract(q/vec2(.55,.533))-.5);float beam=step(.43,max(f.x,f.y));c=mix(vec3(.12,.065,.03)*(1.+.9*step(.36,max(g.x,g.y))),vec3(.34,.2,.09)*(.8+.35*sin(q.x*18.)*sin(q.y*18.)),beam);
+      float d=length(fract(q/vec2(5.5,5.333)+.25)-.5)*5.4;c+=vec3(1.,.8,.5)*(smoothstep(.14,.08,d)*1.6+.13*exp(-d*2.2));}
+    else if(is(4.)>0.){c=vec3(.42,.035,.07)*(.5+.5*abs(sin(q.x*8.+.4*sin(q.x*3.1))));c*=1.-.6*step(q.y,4.82)*step(4.76,q.y);}
+    else if(is(5.)>0.)c=vec3(.045,.045,.065)*(.55+.6*abs(sin(q.x*6.+.5*sin(q.x*2.3))));
+    else if(is(6.)>0.)c=vec3(.62,.44,.17)*(.75+.3*sin(q.x*9.)*sin(q.y*9.)+.12*sin(q.x*21.+q.y*17.));
+    else if(is(7.)>0.){float cx=q.x<6.7?4.:q.x<12.1?9.4:14.8,x=abs(q.x-cx),y=(q.y-5.1)/3.4,w=y>.45?mix(.72,.04,(y-.45)/.55):mix(.62,.74,y/.45);
+      if(x>w)c=vec3(.6,.4,.13)*(.55+.45*abs(sin(x*26.+y*2.)));else{c=mix(vec3(.38,.5,.68),vec3(.2,.29,.48),y)*(1.-.6*step(abs(fract(y*4.)-.5),.03)-.6*step(x,.03));lit=1.3;}}
+    else if(is(8.)>0.){if(abs(n.y)>.5){c=vec3(.5,.25,.11);shine=.3;}else{float a=q.x/2.1,f=abs(fract(a)-.5);c=panel(vec2(q.x,q.y-2.65),vec2(2.1,1.45),vec3(.42,.21,.1));if(f>.44)c=vec3(.5,.36,.17)*(.7+.3*sin(q.y*22.));c*=1.+.5*step(3.98,q.y);}}
+    else if(is(9.)>0.)c=vec3(.38,.17,.08)*(.8+.35*h(floor(p.xz*1.8)));
+    else if(is(10.)>0.)c=vec3(.36,.19,.09)*(.85+.2*h(vec2(floor(q.y/.14),1.)));
+    else if(is(11.)>0.)c=vec3(.5,.43,.33);
+    else if(is(12.)>0.)c=vec3(.66,.56,.34)*(.6+.4*abs(sin(q.x*14.)))*(.75+.25*sin(q.y*30.));
+    else if(is(13.)>0.){vec2 e=(p.zy-vec2(8.,7.25))/vec2(1.05,.85);float d=length(e),a=atan(e.y,e.x);if(d>.72+.2*abs(sin(a*5.)))discard;c=vec3(.75,.55,.22)*(.55+.4*sin(d*22.)*cos(a*8.)+.3*step(d,.35));}
+    else if(is(14.)>0.)c=vec3(.75,.78,.85);
+    else {c=n.y>.5?vec3(.5,.3,.15)*(.85+.2*h(vec2(floor(q.y/.13),2.))):panel(q,vec2(1.5,1.1),vec3(.38,.19,.09));if(p.x<-.6)c*=.5;}
+    float side=abs(n.y)>.5?1.:abs(n.x)>.5?.88:.74,under=p.y<2.79&&(p.z<3.2||p.z>12.8||p.x>18.6)?.62:1.;
+    vec3 o=c*lit*side*under*.5;
+    for(int i=0;i<8;i++){vec3 d=u_g[i].xyz-p;float r2=dot(d,d);float k=max(.12,dot(n,d)/sqrt(r2))/(1.+r2*.045);
+      vec3 v=normalize(u_e-p);float s=shine*pow(max(0.,dot(reflect(-v,n),normalize(d))),24.);o+=u_g[i].w*(c*k*vec3(.85,.24,.16)+vec3(1.,.2,.1)*s*.3);}
+    gl_FragColor=vec4(o,1.);}`);
+  line = program('attribute vec3 a_p;uniform mat4 u_m;void main(){gl_Position=u_m*vec4(a_p,1.);}', 'void main(){gl_FragColor=vec4(.75,.68,.55,.22);}');
+  shell = program(`attribute vec3 a_p;attribute float a_v;uniform mat4 u_m;uniform float u_px;varying float v;void main(){gl_Position=u_m*vec4(a_p,1.);gl_PointSize=clamp(u_px*.07/gl_Position.w,1.5,6.);v=a_v;}`,
+    'varying float v;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(.35,.78,1.,v*smoothstep(1.,.2,d));}');
+  lamp = program(`attribute vec3 a_p;attribute float a_v;uniform mat4 u_m;uniform float u_px;varying float v;
+    void main(){v=clamp(a_v,0.,1.);gl_Position=u_m*vec4(a_p,1.);gl_PointSize=clamp(u_px*(.13+.6*v)/gl_Position.w,2.,120.);}`,
+    `varying float v;void main(){float d=length(gl_PointCoord-.5)*2.;float core=smoothstep(.45,.1,d*(.4+v)),halo=pow(max(0.,1.-d),2.);
+    gl_FragColor=vec4(mix(vec3(.55,.08,.06),vec3(1.,.16,.07),v)+core*v*v*vec3(0.,.55,.35),max(core*(.55+v),halo*v));}`);
+  B = {mesh: buffer(mesh), person: buffer(person), net: buffer(strings), lights: buffer(lights.flat()), dots: gl.createBuffer(), level: gl.createBuffer()};
+}
+
+// Inside views stand still and look around; the whole-hall view circles it, seeing through the near walls.
+const VIEWS = {balcony: {eye: [19.6,5.7,11.2], yaw: 1.33, pitch: -.2, zoom: 1.1}, floor: {eye: [17.2,1.7,6.2], yaw: 1.65, pitch: .22, zoom: .85}, stage: {eye: [-.6,2.8,9.6], yaw: -1.45, pitch: .1, zoom: .85}, whole: {yaw: .75, pitch: -.62, zoom: 1.75}};
+let view, yaw, pitch, sway = 0, eye, axes, zoom;
+const look = n => { view = VIEWS[n]; yaw = +(query.get('yaw') || view.yaw); pitch = view.pitch; sway = 0; turn = true; };
+let turn = true;
+const dot = (p, q) => p[0]*q[0]+p[1]*q[1]+p[2]*q[2];
+function draw() {
+  const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(2, devicePixelRatio);
+  if (cv.width !== Math.round(w*dpr) || cv.height !== Math.round(h*dpr)) { cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr); }
+  gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(.043, .051, .071, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  const asp = w/h, a = yaw + (view.eye ? .1*Math.sin(sway*.25) : sway*.05), cy = Math.cos(a), sy = Math.sin(a), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const right = [cy, 0, -sy], back = [sy*cp, -sp, cy*cp], up = [sy*sp, cp, cy*sp], f = zoom = view.eye ? view.zoom*Math.max(.8, Math.min(1, asp/1.5)) : view.zoom;
+  const dist = Math.max(36, 50/asp); eye = view.eye || [9+back[0]*dist, 3.6+back[1]*dist, W/2+back[2]*dist]; axes = [right, up, back];
+  const near = .15, far = 120, k = (far+near)/(near-far), e = 2*far*near/(near-far), m = [];
+  for (let i = 0; i < 3; i++) m.push(right[i]*f/asp, up[i]*f, back[i]*k, -back[i]);
+  m.push(-dot(right, eye)*f/asp, -dot(up, eye)*f, -dot(back, eye)*k+e, dot(back, eye));
+  const px = cv.height*f/2, begin = p => { p.use(); gl.uniformMatrix4fv(p.u('u_m'), false, m); gl.uniform1f(p.u('u_px'), px); };
+  hear(); move();
+  gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND);
+  hall.use(); gl.uniformMatrix4fv(hall.u('u_m'), false, m); gl.uniform3fv(hall.u('u_e'), eye); gl.uniform4fv(hall.u('u_g'), glow);
+  for (const [b, n, o] of [[B.mesh, mesh.length, [0,0,0]], [B.person, person.length, src]]) { gl.uniform3fv(hall.u('u_o'), o); feed(b, 7, [hall.a('a_p'), 3], [hall.a('a_n'), 3], [hall.a('a_m'), 1]); gl.drawArrays(gl.TRIANGLES, 0, n/7); }
+  gl.disableVertexAttribArray(hall.a('a_n')); gl.disableVertexAttribArray(hall.a('a_m'));
+  gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+  line.use(); gl.uniformMatrix4fv(line.u('u_m'), false, m); feed(B.net, 3, [line.a('a_p'), 3]); gl.drawArrays(gl.LINES, 0, strings.length/3);
+  begin(shell); gl.bindBuffer(gl.ARRAY_BUFFER, B.dots); gl.bufferData(gl.ARRAY_BUFFER, dots, gl.DYNAMIC_DRAW); feed(B.dots, 4, [shell.a('a_p'), 3], [shell.a('a_v'), 1]); gl.drawArrays(gl.POINTS, 0, RAYS);
+  begin(lamp); gl.bindBuffer(gl.ARRAY_BUFFER, B.level); gl.bufferData(gl.ARRAY_BUFFER, level, gl.DYNAMIC_DRAW); feed(B.level, 1, [lamp.a('a_v'), 1]); feed(B.lights, 3, [lamp.a('a_p'), 3]); gl.drawArrays(gl.POINTS, 0, lights.length);
+  gl.disableVertexAttribArray(lamp.a('a_v'));
+  $('ms').textContent = `${t.toFixed(0)} ms after the clap: sound has travelled ${(t*C).toFixed(0)} m`;
+}
+
+let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches, last = 0, press = null;
+const spots = [[1,STAGE+1.5,8], [14,1.5,5], [8,1.5,10], [17,1.5,8]]; let spot = 0;
+const label = () => $('run').textContent = playing ? 'Pause' : 'Play';
+function tick(now) {
+  const dt = Math.min(50, now-last); last = now;
+  if (playing) { t += dt*10**+$('speed').value; if (turn && !press) sway += dt/1000; if (t > END) clap(spots[++spot % spots.length]); }
+  draw(); requestAnimationFrame(tick);
+}
+$('clap').onclick = () => { clap(); playing = true; label(); };
+$('run').onclick = () => { playing = !playing; label(); };
+$('view').onchange = e => look(e.target.value);
+$('crowd').onchange = e => { crowd = +e.target.value; clap(); };
+cv.onpointerdown = e => { press = {x: e.clientX, y: e.clientY, yaw, pitch, moved: false}; cv.setPointerCapture(e.pointerId); };
+cv.onpointermove = e => { if (!press) return; const dx = e.clientX-press.x, dy = e.clientY-press.y, s = view.eye ? .003 : -.006; if (Math.hypot(dx, dy) > 5) press.moved = true;
+  if (press.moved) { turn = false; yaw = press.yaw+dx*s; pitch = Math.max(-1.4, Math.min(view.eye ? 1.4 : 0, press.pitch+dy*Math.abs(s)*(view.eye ? 1 : -1))); } };
+cv.onpointercancel = () => press = null;
+cv.onpointerup = e => { const p = press; press = null; if (!p || p.moved) return;
+  const w = cv.clientWidth, h = cv.clientHeight, a = (e.offsetX/w*2-1)*w/h/zoom, b = (1-e.offsetY/h*2)/zoom, d = [0,1,2].map(i => axes[0][i]*a+axes[1][i]*b-axes[2][i]); if (d[1] >= 0) return;
+  for (const [y, x0, x1, z0, z1] of [[STAGE,DEEP+.3,APRON-.2,Z0+.3,Z1-.3], [0,.3,L-.3,.3,W-.3]]) { const s = (y-eye[1])/d[1], x = eye[0]+d[0]*s, z = eye[2]+d[2]*s;
+    if (x > x0 && x < x1 && z > z0 && z < z1) { clap([x, y+1.5, z]); playing = true; label(); return; } } };
+if (gl) {
+  look($('view').value = query.get('view') || 'balcony'); setup(); clap(); label();
+  cv.addEventListener('webglcontextlost', e => e.preventDefault()); cv.addEventListener('webglcontextrestored', setup);
+  // ?t=40 draws one still frame, for making the preview image.
+  if (query.has('t')) { document.body.className = 'bare'; t = +query.get('t'); draw(); addEventListener('resize', draw); }
+  else { if (!playing) t = 30; requestAnimationFrame(tick); }
+}
+</script></body></html>
