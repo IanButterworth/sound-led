@@ -12,14 +12,15 @@ PLACE = {  # ref: x, y, rotation. Hangs by H1, so the LED is at the bottom tip w
  "H1":(2.2,5,0), "J1":(6,5,0), "F1":(8.3,2.1,90), "D1":(11.0,1.35,180), "C1":(13.6,2.05,90), "R12":(10.4,3.25,0), "R13":(10.4,4.45,180),
  "U2":(9.3,7.9,0), "C2":(12.3,7.9,90), "Q1":(15.3,7.95,180), "R8":(14.3,4.6,180), "R9":(14.3,5.65,180), "R10":(16.4,3.2,90),
  "U3":(21,5,0), "C7":(18.6,1.35,0), "U1":(28.6,5,0), "R4":(28.4,1.0,0), "R5":(26.2,1.0,180), "C5":(28.4,2.2,180), "C8":(30.6,2.2,0), "R1":(31.0,1.0,0), "R3":(26.2,2.2,0),
- "C4":(30.8,7.8,180), "R7":(28.4,8.9,0), "R6":(28.4,7.8,180), "C6":(26.0,8.9,0), "C9":(26.0,7.8,180), "C3":(34.2,1.3,0), "R2":(33.6,8.6,0),
- "MK1":(34.2,5,0), "D2":(38.1,5,90), "D3":(38.1,5,90), "TP1":(13,8.6,0), "TP2":(16,8.6,0), "TP3":(19,8.6,0), "TP4":(22,8.6,0)}
+ "C4":(30.8,7.8,180), "R7":(28.4,8.9,0), "R6":(28.4,7.8,180), "C6":(26.0,8.9,0), "C9":(26.0,7.8,180), "C3":(34.2,1.3,0),
+ "MK1":(34.2,5,90), "D2":(38.1,5,90), "D3":(38.1,5,90), "TP1":(13,8.6,0), "TP2":(16,8.6,0), "TP3":(19,8.6,0), "TP4":(22,8.6,0)}
 mm = lambda x, y: VECTOR2I(FromMM(x), FromMM(y))
 t = open(sys.argv[1]).read()
 comps = {}
 for c in re.split(r"\(comp\s", t[:t.index("(libparts")])[1:]:
     g = lambda p: re.search(p, c)[1]
-    comps[g(r'\(ref "([^"]+)"')] = (g(r'\(value "([^"]+)"'), g(r'\(footprint "([^"]+)"'), re.findall(r'\(tstamps "([^"]+)"', c)[-1].split()[0])
+    comps[g(r'\(ref "([^"]+)"')] = (g(r'\(value "([^"]+)"'), g(r'\(footprint "([^"]+)"'), re.findall(r'\(tstamps "([^"]+)"', c)[-1].split()[0],
+        re.search(r'\(field\s*\(name "LCSC"\)\s*"([^"]+)"', c))
 nets = {}
 for n in re.split(r"\(net\s", t[t.index("(nets"):])[1:]:
     for r, p in re.findall(r'\(ref "([^"]+)"\)\s*\(pin "([^"]+)"', n): nets[r, p] = re.search(r'\(name "([^"]*)"', n)[1]
@@ -36,9 +37,10 @@ for n in sorted(set(nets.values())):
 assert set(PLACE) == set(comps), set(PLACE) ^ set(comps)
 pads = []
 for ref, (x, y, rot) in PLACE.items():
-    v, fp, ts = comps[ref]; lib, name = fp.split(":")
+    v, fp, ts, lcsc = comps[ref]; lib, name = fp.split(":")
     f = pcbnew.FootprintLoad((LIB if lib != "sound-led" else os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/") + lib + ".pretty", name)
     f.SetFPID(pcbnew.LIB_ID(lib, name)); f.SetReference(ref); f.SetValue(v); f.SetPath(pcbnew.KIID_PATH("/" + ts))
+    if lcsc: f.SetField("LCSC", lcsc[1]); f.GetField("LCSC").SetVisible(False)
     b.Add(f); f.SetPosition(mm(x, y)); f.SetOrientationDegrees(rot)
     if ref in BACK: f.Flip(mm(x, y), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
     f.Reference().SetVisible(False)
@@ -64,14 +66,7 @@ for ref, n, p in pads:
                 pt = mm(i*G, j*G)
                 if sh.Collide(pt, FromMM(CLR+TW/2)): mark(hard["t", l], (i, j), n)
                 if sh.Collide(pt, FromMM(CLR+VIA/2)): mark(hard["v", l], (i, j), n)
-                if ref != "MK1" and sh.Collide(pt, FromMM(VIA/2)): mark(hard["v", l], (i, j), "*")
-# The mic's ground ring encloses its centre pad and its pad shape reports only an anchor, so block the ring by radius.
-mx, my, _ = PLACE["MK1"]
-for i in range(NX):
-    for j in range(NY):
-        d = math.hypot(i*G-mx, j*G-my)
-        if 0.15 < d < 1.75+CLR+TW/2: mark(hard["t", 0], (i, j), "GND")
-        if 0.15 < d < 1.75+CLR+VIA/2: mark(hard["v", 0], (i, j), "GND" if d > 1.75+VIA/2 else "*")
+                if sh.Collide(pt, FromMM(VIA/2)): mark(hard["v", l], (i, j), "*")
 # mounting hole
 hx, hy, _ = PLACE["H1"]
 for i in range(NX):
@@ -204,5 +199,18 @@ for x, n in ((13,"3V3"),(16,"GND"),(19,"UPDI"),(22,"CAL")): silk(n, x, 6.9, 0.8,
 for y0, y1, n in ((1.4, 3.8, "+12V"), (6.2, 8.6, "GND")):
     for l in (F_Cu, B_Cu):
         q = pcbnew.PCB_TRACK(b); q.SetStart(mm(6, y0)); q.SetEnd(mm(6, y1)); q.SetWidth(FromMM(1.6)); q.SetLayer(l); q.SetNet(code[n]); b.Add(q)
+pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+# tie any top-side ground pocket that has no via down to the main bottom pour
+fills = {z.GetLayer(): z.GetFilledPolysList(z.GetLayer()) for z in b.Zones()}
+through = [t.GetPosition() for t in b.GetTracks() if t.Type() == pcbnew.PCB_VIA_T and t.GetNetname() == "GND"] + [p.GetPosition() for r, n, p in pads if r == "J1" and n == "GND"]
+main = max((fills[B_Cu].Outline(k) for k in range(fills[B_Cu].OutlineCount())), key=lambda o: abs(o.Area()))
+through = [p for p in through if main.PointInside(p)]
+for k in range(fills[F_Cu].OutlineCount()):
+    o = fills[F_Cu].Outline(k)
+    if any(o.PointInside(p, FromMM(VIA/2)) for p in through): continue
+    spot = next((mm(i*G, j*G) for i in range(NX) for j in range(NY) if o.PointInside(mm(i*G, j*G)) and main.PointInside(mm(i*G, j*G))
+                 and cost("v", 0, i, j, "GND", 1) == 0 and cost("v", 1, i, j, "GND", 1) == 0), None)
+    if spot is None: print("ground pocket with no room for a via"); continue
+    v = pcbnew.PCB_VIA(b); v.SetPosition(spot); v.SetWidth(FromMM(VIA)); v.SetDrill(FromMM(DRILL)); v.SetNet(code["GND"]); b.Add(v); print("stitched", ToMM(spot.x), ToMM(spot.y))
 pcbnew.ZONE_FILLER(b).Fill(b.Zones())
 pcbnew.SaveBoard(OUT, b)

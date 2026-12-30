@@ -9,7 +9,7 @@ P = lambda r, *ps: " ".join(pin[r, str(p)] for p in ps)
 c = ["r2", "vsup vin 0 12", f"RF1 {P('F1',1,2)} 10", f"D1 {P('D1',2,1)} sch", "V3 v3 0 3.3"]
 for r, v in val.items():
     if re.match(r"[RC]\d", r): c.append(f"{r} {P(r,1,2)} {v.split()[0].replace('F','')}")
-c += [f"Imic {P('MK1',2,1)} DC 0.3m AC 1", f"XU {P('U1',3,4,1,5)} oa", f"Vpwm {P('U3',3)} 0 3.3", f"D2 {P('D2',2,1)} red", f"D3 {P('D3',2,1)} red", f"Q1 {P('Q1',3,1,2)} npn"]
+c += ["Vmic m 0 DC 1.1 AC 1", f"Rmic m {P('MK1',1)} 400", f"Imic {P('MK1',4,2)} 0.2m", f"XU {P('U1',3,4,1,5)} oa", f"Vpwm {P('U3',3)} 0 3.3", f"D2 {P('D2',2,1)} red", f"D3 {P('D3',2,1)} red", f"Q1 {P('Q1',3,1,2)} npn"]
 c += """.model sch D(Is=1e-6 N=1.05 Rs=0.5)
 .model red D(Is=3e-19 N=2 Rs=3)
 .model npn NPN(Is=6.7f Bf=200 Vaf=74)
@@ -32,4 +32,4 @@ def run(cmd, vec):
     return [list(map(float, l.split())) for l in open(f) if l.strip()]
 e = P("Q1", 2)
 for v, x in run("dc vsup 4 14 1", f"v({e})"): print(f"input {v:4.0f} V   LED current {x/float(val['R10'])*1e3:4.1f} mA")
-for f, x in run("ac dec 3 50 20k", f"vm({P('U1',1)})"): print(f"{f:7.0f} Hz  mic-to-ADC gain {x/2200:5.1f}")
+for f, x in run("ac dec 3 50 20k", f"vm({P('U1',1)})"): print(f"{f:7.0f} Hz  mic-to-ADC gain {x:5.1f}")

@@ -15,7 +15,7 @@ rm -rf fab; mkdir -p fab/gerbers
 "$cli" pcb export gerbers -l F.Cu,B.Cu,F.Mask,B.Mask,F.Paste,B.Paste,F.SilkS,B.SilkS,Edge.Cuts -o fab/gerbers sound-led.kicad_pcb
 "$cli" pcb export drill -o fab/gerbers/ sound-led.kicad_pcb
 "$cli" pcb export pos --format csv --units mm --side both -o fab/positions.csv sound-led.kicad_pcb
-"$cli" sch export bom --group-by Value,Footprint --fields 'Reference,Value,Footprint,${QUANTITY}' --labels Refs,Value,Footprint,Qty -o fab/bom.csv sound-led.kicad_sch
+"$cli" sch export bom --group-by Value,Footprint --fields 'Reference,Value,Footprint,LCSC,${QUANTITY}' --labels Refs,Value,Footprint,LCSC,Qty -o fab/bom.csv sound-led.kicad_sch
 "$cli" sch export pdf -o fab/schematic.pdf sound-led.kicad_sch
 for s in top bottom; do "$cli" pcb render --side $s --zoom 2.4 -w 1600 --height 460 --quality high -o fab/render-$s.png sound-led.kicad_pcb; done
 (cd fab/gerbers && zip -qr ../sound-led-gerbers.zip .)

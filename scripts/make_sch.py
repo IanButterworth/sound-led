@@ -1,6 +1,7 @@
 """Generate sound-led.kicad_sch. Coordinates are in units of 1.27 mm."""
 import os, re, uuid, math
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sound-led.kicad_sch")
+HERE = os.path.dirname(OUT)
 LIB = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/symbols"
 U, OX, OY = 1.27, 30, -14
 NS = uuid.UUID("5d0f1a52-7c0e-4a7e-9d5c-0123456789ab"); _n = [0]
@@ -28,7 +29,7 @@ def symbol(lid):
     if lid in cache: return cache[lid]
     lib, name = lid.split(":")
     if lib not in libs:
-        p = f"{LIB}/{lib}.kicad_sym"
+        p = f"{HERE if lib == 'sound-led' else LIB}/{lib}.kicad_sym"
         if os.path.isdir(f"{LIB}/{lib}.kicad_symdir"): p = f"{LIB}/{lib}.kicad_symdir/{name}.kicad_sym"
         libs[lib] = {s[1]: s for s in kids(parse(open(p).read()), "symbol")}
     s = libs[lib][name]
@@ -104,13 +105,13 @@ def chain(*pts):
 # microphone
 pwr("+3V3", 24, 36); wire((24,36),(24,38)); R("R1","1k",24,41); chain((24,44),(24,46),(24,48))
 C("C3","10uF",14,51,fp=C6); wire((14,48),(14,46),(24,46)); wire((14,54),(14,56)); pwr("GND",14,56); label("VMIC",16,46)
-R("R2","2.2k",24,51); chain((24,54),(24,58),(24,62)); label("MIC",24.0,58)
-place("MK1","Device:Microphone",24,66,value="CMC-4013-2-SMT-TR",fp="Sensor_Audio:CUI_CMC-4013-SMT",txt=((-13,-1),(-20,1)))
-wire((24,70),(24,72)); pwr("GND",24,72)
-C("C4","100nF",31,58,90); wire((24,58),(28,58))
+place("MK1","sound-led:ZTS6117",24,54,fp="sound-led:MEMS_Mic_TopPort_2.75x1.85mm",txt=((5,-5),(5,-3)),fields=(("LCSC","C481300"),))
+wire((23,60),(23,62)); wire((25,60),(25,62)); wire((23,62),(25,62)); pwr("GND",23,62)
+wire((30,54),(30,58)); wire((30,58),(31,58)); label("MIC",30,55)
+C("C4","100nF",34,58,90)
 # preamp, gain 51, 16 kHz low-pass
-chain((34,58),(38,58),(46,58)); R("R3","100k",38,63); wire((38,58),(38,60)); wire((38,66),(38,69)); label("VREF",38,69,"right")
-place("U1","Amplifier_Operational:MCP6001-OT",52,60,fp="Package_TO_SOT_SMD:SOT-23-5",txt=((4,-6),(4,-4)))
+chain((37,58),(38,58),(46,58)); R("R3","100k",38,63); wire((38,58),(38,60)); wire((38,66),(38,69)); label("VREF",38,69,"right")
+place("U1","Amplifier_Operational:MCP6001-OT",52,60,value="MCP6001T-E/OT(UMW)",fp="Package_TO_SOT_SMD:SOT-23-5",txt=((4,-6),(4,-4)),fields=(("LCSC","C32713104"),))
 wire((50,54),(50,52)); pwr("+3V3",50,52); wire((50,66),(50,68)); pwr("GND",50,68)
 wire((46,62),(44,62),(44,76)); wire((44,76),(49,76)); R("R6","100k",52,76,90); wire((55,76),(60,76)); wire((60,76),(60,60)); wire((58,60),(60,60))
 wire((44,76),(44,84)); wire((44,84),(49,84)); C("C9","100pF",52,84,90); wire((55,84),(60,84),(60,76))
@@ -138,7 +139,7 @@ chain((40,124),(44,124),(48,124),(54,124),(60,124)); label("VP",41,124); pwr("PW
 C("C1","10uF 25V",48,129,fp=C8,txt=((-9,1),(-9,3))); wire((48,124),(48,126)); wire((48,132),(48,134)); pwr("GND",48,134)
 R("R12","100k",54,129); wire((54,124),(54,126)); chain((54,132),(54,134),(54,136)); R("R13","22k",54,139); wire((54,142),(54,144)); pwr("GND",54,144)
 wire((54,134),(56,134)); label("VSENSE",56,134)
-place("U2","Regulator_Linear:MCP1703Ax-330xxTT",66,124,fp="Package_TO_SOT_SMD:SOT-23",txt=((0,-6),(0,-4)))
+place("U2","sound-led:HT7533S",66,124,fp="Package_TO_SOT_SMD:SOT-23",txt=((0,-7),(0,-5)),fields=(("LCSC","C347215"),))
 chain((72,124),(76,124)); wire((76,124),(76,121)); pwr("+3V3",76,121); wire((76,124),(76,126)); C("C2","10uF",76,129,fp=C6); wire((76,132),(76,134)); pwr("GND",76,134)
 wire((66,130),(66,132)); pwr("GND",66,132)
 for ref, x in (("C7",86),("C8",93)): C(ref,"100nF",x,129); wire((x,126),(x,124)); pwr("+3V3",x,124); wire((x,132),(x,134)); pwr("GND",x,134)
