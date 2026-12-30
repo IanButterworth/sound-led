@@ -1,0 +1,47 @@
+site_name: Sound LED
+site_description: Sound-reactive LED boards that hang from a net and show how sound moves through a room
+site_url: https://ianbutterworth.github.io/sound-led/
+repo_url: https://github.com/IanButterworth/sound-led
+repo_name: IanButterworth/sound-led
+edit_uri: edit/main/docs/pages/
+docs_dir: pages
+strict: true
+validation:
+  links:
+    anchors: warn
+theme:
+  name: material
+  font: false
+  icon:
+    logo: material/led-on
+  features: [navigation.footer, navigation.top, search.highlight, content.action.edit]
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: red
+      accent: red
+      toggle: {icon: material/weather-night, name: Dark mode}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: red
+      accent: red
+      toggle: {icon: material/weather-sunny, name: Light mode}
+nav:
+  - Overview: index.md
+  - Light board: light-board.md
+  - Net and wiring: net.md
+  - Power: power.md
+  - Hub board: hub.md
+  - Control: control.md
+  - Setup and faults: setup.md
+  - Cost and ordering: ordering.md
+markdown_extensions:
+  - admonition
+  - tables
+  - sane_lists
+  - toc: {permalink: true}
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format

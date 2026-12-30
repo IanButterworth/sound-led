@@ -1,5 +1,5 @@
 """Layout of the light board."""
-BOARD = "sound-led.kicad_pcb"
+BOARD = "light/sound-led.kicad_pcb"
 W, H, G = 40, 10, 0.1
 BCOST = 3.4  # higher keeps the ground side more open, but some values leave ground pockets
 BACK = {"D3", "TP1", "TP2", "TP3"}

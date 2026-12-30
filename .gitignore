@@ -4,6 +4,9 @@
 fp-info-cache
 .DS_Store
 __pycache__/
-firmware/*.elf
+light/firmware/*.elf
 hub/firmware/config.json
 control/net.json
+docs/site/
+docs/.cache/
+.cache/

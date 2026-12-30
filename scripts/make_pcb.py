@@ -34,7 +34,7 @@ assert set(PLACE) == set(comps), set(PLACE) ^ set(comps)
 pads, blocks = [], []
 for ref, (x, y, rot) in PLACE.items():
     v, fp, ts, lcsc = comps[ref]; lib, name = fp.split(":")
-    f = pcbnew.FootprintLoad((LIB if lib != "sound-led" else ROOT + "/") + lib + ".pretty", name)
+    f = pcbnew.FootprintLoad((LIB if lib != "sound-led" else ROOT + "/light/") + lib + ".pretty", name)
     f.SetFPID(pcbnew.LIB_ID(lib, name)); f.SetReference(ref); f.SetValue(v); f.SetPath(pcbnew.KIID_PATH("/" + ts))
     if lcsc: f.SetField("LCSC", lcsc[1]); f.GetField("LCSC").SetVisible(False)
     b.Add(f); f.SetPosition(mm(x, y)); f.SetOrientationDegrees(rot)

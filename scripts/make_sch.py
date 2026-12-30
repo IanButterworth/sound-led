@@ -60,4 +60,4 @@ place("J3","Connector:TestPoint",114,98,value="DATA OUT",fp="sound-led:WirePad_D
 place("H1","Mechanical:MountingHole",130,142,value="Hang",fp="MountingHole:MountingHole_2.2mm_M2",txt=((3,-1),(3,1)))
 for t, x, y in (("Microphone",12,28),("Preamp x51",42,44),("Controller",74,44),("LED driver, one LED per side",112,40),
                 ("Power in and out, 6-14 V",10,112),("Regulator",60,112),("Decoupling",84,112),("Mid-rail reference",99,112),("Program",124,112),("Data in from the last board, out to the next",74,92)): text(t,x,y)
-finish(os.path.join(HERE, "sound-led.kicad_sch"), "Sound-reactive LED, net version")
+finish(os.path.join(HERE, "light", "sound-led.kicad_sch"), "Sound-reactive LED, net version")

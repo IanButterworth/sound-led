@@ -7,7 +7,7 @@ import hub as hublib
 
 def lib():
     d = tempfile.mkdtemp(); so = os.path.join(d, "chain.so")
-    subprocess.run(["cc", "-shared", "-fPIC", "-O2", "-w", "-o", so, os.path.join(HERE, "..", "firmware", "chain_sim.c")], check=True)
+    subprocess.run(["cc", "-shared", "-fPIC", "-O2", "-w", "-o", so, os.path.join(HERE, "..", "light", "firmware", "chain_sim.c")], check=True)
     L = ctypes.CDLL(so); L.chain_new.restype = ctypes.c_void_p
     for f in ("chain_send", "chain_status", "chain_burst", "chain_arm", "chain_get"):
         getattr(L, f).argtypes = {"chain_send": [ctypes.c_void_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_int],

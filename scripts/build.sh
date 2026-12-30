@@ -1,7 +1,7 @@
 #!/bin/sh
 # Regenerate both boards and their fab files, run every check, and stop on any problem. macOS paths; needs KiCad 10.
 set -e
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 K=/Applications/KiCad/KiCad.app/Contents
 cli="$K/MacOS/kicad-cli"
 tmp=$(mktemp -d)
@@ -28,13 +28,13 @@ board() {
     (cd "$fab/gerbers" && zip -qr "../$name-gerbers.zip" .)
 }
 
-(board sound-led make_sch node_layout fab 460 2.4
- "$cli" pcb export pos --format csv --units mm --side both -o "$tmp/pos.csv" sound-led.kicad_pcb
- sed '1s/.*/Designator,Val,Package,Mid X,Mid Y,Rotation,Layer/' "$tmp/pos.csv" > fab/positions.csv
+(board light/sound-led make_sch node_layout light/fab 460 2.4
+ "$cli" pcb export pos --format csv --units mm --side both -o "$tmp/pos.csv" light/sound-led.kicad_pcb
+ sed '1s/.*/Designator,Val,Package,Mid X,Mid Y,Rotation,Layer/' "$tmp/pos.csv" > light/fab/positions.csv
  python3 scripts/simulate.py "$tmp/sound-led.net") > "$tmp/light.log" 2>&1 & light=$!
 board hub/hub hub_sch hub_layout hub/fab 1200 1.2 > "$tmp/hub.log" 2>&1 & hub=$!
 python3 control/test.py > "$tmp/control.log" 2>&1 & control=$!
-make -s -C firmware test > "$tmp/firmware.log" 2>&1 & firmware=$!
+make -s -C light/firmware test > "$tmp/firmware.log" 2>&1 & firmware=$!
 ok=1
 wait $light || ok=0; wait $hub || ok=0; wait $control || ok=0; wait $firmware || ok=0
 for l in light hub control firmware; do echo "== $l"; grep -v Fontconfig "$tmp/$l.log"; done

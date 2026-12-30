@@ -29,7 +29,7 @@ def symbol(lid):
     if lid in cache: return cache[lid]
     lib, name = lid.split(":")
     if lib not in libs:
-        p = f"{HERE if lib == 'sound-led' else LIB}/{lib}.kicad_sym"
+        p = f"{HERE + '/light' if lib == 'sound-led' else LIB}/{lib}.kicad_sym"
         if os.path.isdir(f"{LIB}/{lib}.kicad_symdir"): p = f"{LIB}/{lib}.kicad_symdir/{name}.kicad_sym"
         libs[lib] = {s[1]: s for s in kids(parse(open(p).read()), "symbol")}
     s = libs[lib][name]
