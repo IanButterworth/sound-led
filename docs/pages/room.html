@@ -6,19 +6,22 @@ canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action
 #now{position:absolute;left:14px;top:12px;pointer-events:none;text-shadow:0 1px 3px #000,0 0 8px #000;font-variant-numeric:tabular-nums}#now small{display:block;color:#a7aeba;font-size:12px}
 #bar{position:absolute;left:0;right:0;bottom:0;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:#0b0d12cc}
 button,select{font:inherit;color:inherit;background:#232833;border:1px solid #485062;border-radius:6px;padding:5px 11px}button{cursor:pointer}
-label{display:flex;gap:7px;align-items:center}input{width:90px}:focus-visible{outline:2px solid #6cc5ff;outline-offset:2px}
-.bare #bar,.bare #now small{display:none}
+label{display:flex;gap:7px;align-items:center}#rate{display:block;font-size:18px;color:#ffb199}#real{border-color:#ff8d6b}#real[aria-pressed=true]{background:#b83a1c}:focus-visible{outline:2px solid #6cc5ff;outline-offset:2px}
+.bare #bar,.bare #now small,.bare #rate{display:none}
 </style></head><body>
 <canvas id="c" role="img" aria-label="A wood-panelled town hall with a stage, balconies and a net of red lights overhead. A clap spreads out as a blue shell, bounces around the hall, and lights the net as it passes."></canvas>
-<div id="now"><span id="ms"></span><small>Click the floor or stage to clap there. Drag to look around.</small></div>
+<div id="now"><b id="rate"></b><span id="ms"></span><small>Click the floor or stage to clap there. Drag to look around.</small></div>
 <div id="bar"><button id="clap">Clap</button><button id="run">Pause</button>
 <label>View <select id="view"><option value="balcony">balcony</option><option value="floor">hall floor</option><option value="stage">stage</option><option value="whole">whole hall</option></select></label>
 <label>Hall <select id="crowd"><option value="0">empty</option><option value="6">full of people</option></select></label>
-<label>Speed <input id="speed" type="range" min="-2.3" max="-1" step=".05" value="-1.8"></label></div>
+<label>Speed <select id="speed"><option value="1">real time</option><option value="10">10x slower</option><option value="60" selected>60x slower</option><option value="200">200x slower</option></select></label>
+<button id="real" aria-pressed="false">Real time</button></div>
 <script>
 // Metres and milliseconds. x runs from the stage to the back of the hall, y is up, z is across.
 const L = 22, H = 9.5, W = 16, ARCH = [3.5, 12.5, 6.6], DEEP = -6, STAGE = 1.1, APRON = 1.8, SIDE = 3.2, BACK = 18.6, SLAB = [2.8, 3.2], RAIL = 4.1;
-const C = 0.343, END = 170, FLOOR_DB = 55, RANGE_DB = 38, FADE = 1.6;
+const C = 0.343, END = 170, FLOOR_DB = 55, RANGE_DB = 38;
+// Slow motion fades the lights fast enough to separate the echoes. Real time uses the boards' own 200 dB per second.
+let slow = 60, fade = 1.6;
 const $ = i => document.getElementById(i), cv = $('c'), gl = cv.getContext('webgl', {antialias: true}), query = new URLSearchParams(location.search);
 if (!gl) $('ms').textContent = 'This simulation needs WebGL, which this browser has turned off.';
 
@@ -133,7 +136,7 @@ function clap(at) {
 const level = new Float32Array(lights.length), glow = new Float32Array(32);
 function hear() {
   level.fill(0); const {i, t: when, db} = heard;
-  for (let n = 0; n < i.length; n++) { const late = t-when[n]; if (late < 0) continue; const v = Math.min(1, (db[n]-late*FADE-FLOOR_DB)/RANGE_DB); if (v > level[i[n]]) level[i[n]] = v; }
+  for (let n = 0; n < i.length; n++) { const late = t-when[n]; if (late < 0) continue; const v = Math.min(1, (db[n]-late*fade-FLOOR_DB)/RANGE_DB); if (v > level[i[n]]) level[i[n]] = v; }
   glow.fill(0);
   lights.forEach((p, n) => { const c = Math.min(3, Math.floor((n%NX)/NX*4)) + 4*Math.min(1, Math.floor(Math.floor(n/NX)/NZ*2)); glow[c*4+3] += level[n]**2*8/lights.length; });
   for (let c = 0; c < 8; c++) { glow[c*4] = 2.6+(c%4+.5)*3.75; glow[c*4+1] = 3.6; glow[c*4+2] = W/2+(c < 4 ? -2.2 : 2.2); }
@@ -220,7 +223,7 @@ function draw() {
   begin(shell); gl.bindBuffer(gl.ARRAY_BUFFER, B.dots); gl.bufferData(gl.ARRAY_BUFFER, dots, gl.DYNAMIC_DRAW); feed(B.dots, 4, [shell.a('a_p'), 3], [shell.a('a_v'), 1]); gl.drawArrays(gl.POINTS, 0, RAYS);
   begin(lamp); gl.bindBuffer(gl.ARRAY_BUFFER, B.level); gl.bufferData(gl.ARRAY_BUFFER, level, gl.DYNAMIC_DRAW); feed(B.level, 1, [lamp.a('a_v'), 1]); feed(B.lights, 3, [lamp.a('a_p'), 3]); gl.drawArrays(gl.POINTS, 0, lights.length);
   gl.disableVertexAttribArray(lamp.a('a_v'));
-  $('ms').textContent = `${t.toFixed(0)} ms after the clap: sound has travelled ${(t*C).toFixed(0)} m`;
+  $('ms').textContent = t > END ? 'Echoes over, next clap soon' : `${t.toFixed(0)} ms after the clap: sound has travelled ${(t*C).toFixed(0)} m`;
 }
 
 let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches, last = 0, press = null;
@@ -228,11 +231,18 @@ const spots = [[1,STAGE+1.5,8], [14,1.5,5], [8,1.5,10], [17,1.5,8]]; let spot = 
 const label = () => $('run').textContent = playing ? 'Pause' : 'Play';
 function tick(now) {
   const dt = Math.min(50, now-last); last = now;
-  if (playing) { t += dt*10**+$('speed').value; if (turn && !press) sway += dt/1000; if (t > END) clap(spots[++spot % spots.length]); }
+  if (playing) { t += dt/slow; if (turn && !press) sway += dt/1000; if (t > (slow === 1 ? 2000 : END)) clap(spots[++spot % spots.length]); }
   draw(); requestAnimationFrame(tick);
 }
 $('clap').onclick = () => { clap(); playing = true; label(); };
 $('run').onclick = () => { playing = !playing; label(); };
+let before = 60;
+function speed(n) {
+  if (n !== 1) before = n; slow = n; fade = n === 1 ? .2 : 1.6; $('speed').value = n; $('real').setAttribute('aria-pressed', n === 1); t = 0;
+  $('rate').textContent = n === 1 ? 'Real time' : `Slow motion: ${n}x slower than real life`;
+}
+$('speed').onchange = e => { speed(+e.target.value); playing = true; label(); };
+$('real').onclick = () => { speed(slow === 1 ? before : 1); playing = true; label(); };
 $('view').onchange = e => look(e.target.value);
 $('crowd').onchange = e => { crowd = +e.target.value; clap(); };
 cv.onpointerdown = e => { press = {x: e.clientX, y: e.clientY, yaw, pitch, moved: false}; cv.setPointerCapture(e.pointerId); };
@@ -244,7 +254,7 @@ cv.onpointerup = e => { const p = press; press = null; if (!p || p.moved) return
   for (const [y, x0, x1, z0, z1] of [[STAGE,DEEP+.3,APRON-.2,Z0+.3,Z1-.3], [0,.3,L-.3,.3,W-.3]]) { const s = (y-eye[1])/d[1], x = eye[0]+d[0]*s, z = eye[2]+d[2]*s;
     if (x > x0 && x < x1 && z > z0 && z < z1) { clap([x, y+1.5, z]); playing = true; label(); return; } } };
 if (gl) {
-  look($('view').value = query.get('view') || 'balcony'); setup(); clap(); label();
+  look($('view').value = query.get('view') || 'balcony'); setup(); clap(); speed(60); label();
   cv.addEventListener('webglcontextlost', e => e.preventDefault()); cv.addEventListener('webglcontextrestored', setup);
   // ?t=40 draws one still frame, for making the preview image.
   if (query.has('t')) { document.body.className = 'bare'; t = +query.get('t'); draw(); addEventListener('resize', draw); }

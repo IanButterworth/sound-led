@@ -7,7 +7,7 @@ watch how sound moves through a large room. Each board can be adjusted from a la
 
 [![Animation of a clap crossing a town hall and lighting up a net of boards](docs/pages/img/hall.webp)](https://ianbutterworth.github.io/sound-led/simulation/)
 
-*Simulated, and slowed about 60 times. [Open the live version](https://ianbutterworth.github.io/sound-led/simulation/) to clap anywhere in the hall.*
+*Simulated, and slowed 60 times. [Open the live version](https://ianbutterworth.github.io/sound-led/simulation/) to clap anywhere in the hall.*
 
 ![Front](light/fab/render-top.png)
 ![Back](light/fab/render-bottom.png)

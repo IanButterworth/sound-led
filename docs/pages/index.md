@@ -2,7 +2,8 @@
 
 <iframe src="room.html" title="3D simulation of a clap crossing a town hall under a net of lights" style="width:100%;height:min(75vh,560px);border:0;border-radius:6px" allowfullscreen></iframe>
 
-*A clap crossing a town hall under a net of 558 lights, simulated and slowed about 60 times. Click the floor to clap there.*
+*A clap crossing a town hall under a net of 558 lights, simulated and slowed 60 times. Click the floor to clap there, or press Real time to see it at
+true speed.*
 
 [Open the simulation](simulation.md){ .md-button .md-button--primary }
 
