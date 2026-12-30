@@ -4,17 +4,17 @@
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b0d12;color:#e8eaee;font:14px/1.4 system-ui,sans-serif;overflow:hidden}
 canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}canvas:active{cursor:grabbing}
 #now{position:absolute;left:14px;top:12px;pointer-events:none;text-shadow:0 1px 3px #000,0 0 8px #000;font-variant-numeric:tabular-nums}#now small{display:block;color:#a7aeba;font-size:12px}
-#bar{position:absolute;left:0;right:0;bottom:0;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:#0b0d12cc}
-button,select{font:inherit;color:inherit;background:#232833;border:1px solid #485062;border-radius:6px;padding:5px 11px}button{cursor:pointer}
-label{display:flex;gap:7px;align-items:center}#rate{display:block;font-size:18px;color:#ffb199}#real{border-color:#ff8d6b}#real[aria-pressed=true]{background:#b83a1c}:focus-visible{outline:2px solid #6cc5ff;outline-offset:2px}
+#bar{position:absolute;left:0;right:0;bottom:0;padding:10px 14px;display:flex;gap:8px;align-items:center;background:#0b0d12cc}
+button,select{font:inherit;color:inherit;background:#232833;border:1px solid #485062;border-radius:6px;padding:5px 11px;white-space:nowrap}select{min-width:0;flex:0 1 auto;text-overflow:ellipsis}button{cursor:pointer}
+@media(max-width:560px){#bar{gap:4px;padding:8px}#bar button,#bar select{font-size:12px;padding:5px 6px}#bar select{flex:1 1 0;padding:5px 2px}}#rate{display:block;font-size:18px;color:#ffb199}#real{border-color:#ff8d6b}#real[aria-pressed=true]{background:#b83a1c}:focus-visible{outline:2px solid #6cc5ff;outline-offset:2px}
 .bare #bar,.bare #now small,.bare #rate{display:none}
 </style></head><body>
 <canvas id="c" role="img" aria-label="A wood-panelled town hall with a stage, balconies and a net of red lights overhead. A clap spreads out as a blue shell, bounces around the hall, and lights the net as it passes."></canvas>
 <div id="now"><b id="rate"></b><span id="ms"></span><small>Click the floor or stage to clap there. Drag to look around.</small></div>
 <div id="bar"><button id="clap">Clap</button><button id="run">Pause</button>
-<label>View <select id="view"><option value="balcony">balcony</option><option value="floor">hall floor</option><option value="stage">stage</option><option value="whole">whole hall</option></select></label>
-<label>Hall <select id="crowd"><option value="0">empty</option><option value="6">full of people</option></select></label>
-<label>Speed <select id="speed"><option value="1">real time</option><option value="10">10x slower</option><option value="60" selected>60x slower</option><option value="200">200x slower</option></select></label>
+<select id="view" aria-label="View" title="View"><option value="balcony">balcony</option><option value="floor">floor</option><option value="stage">stage</option><option value="whole">whole hall</option></select>
+<select id="crowd" aria-label="Hall" title="Hall"><option value="0">empty hall</option><option value="6">full hall</option></select>
+<select id="speed" aria-label="Speed" title="Speed"><option value="1">real time</option><option value="10">10x slower</option><option value="60" selected>60x slower</option><option value="200">200x slower</option></select>
 <button id="real" aria-pressed="false">Real time</button></div>
 <script>
 // Metres and milliseconds. x runs from the stage to the back of the hall, y is up, z is across.
